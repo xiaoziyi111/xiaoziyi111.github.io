@@ -12,341 +12,479 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-<!-- 头部 -->
-<header>
-<div>
-<h1 class="site-title">xiaoziyi11的个人主页</h1>
-<div class="site-subtitle">OIer | 洛谷用户 | 编程爱好者</div>
-</div>
-<div class="time-section">
-<div id="current-time">--</div>
-</div>
-</header>
+<canvas id="matrixBg"></canvas>
+<div class="layout">
 
-<!-- 计数器卡片 -->
-<div class="card counter-section">
-<h2 class="card-title"><i class="fas fa-calculator"></i> 数字计数器</h2>
-<div id="count-display">0</div>
-<div class="counter-buttons">
-<button class="counter-btn btn-primary" id="add-btn"><i class="fas fa-plus"></i> 增加</button>
-<button class="counter-btn btn-secondary" id="minus-btn"><i class="fas fa-minus"></i> 减少</button>
-<button class="counter-btn btn-primary" id="add10-btn"><i class="fas fa-forward"></i> +10</button>
-<button class="counter-btn btn-danger" id="reset-btn"><i class="fas fa-redo"></i> 重置</button>
-</div>
-</div>
+	<!-- ========== 左侧标签栏 ========== -->
+	<aside class="sidebar">
+		<div class="sidebar-brand">xiaoziyi11</div>
 
-<!-- 运势系统 -->
-<div class="card">
-<h2 class="card-title"><i class="fas fa-star"></i> 洛谷风格运势系统</h2>
-<div class="luck-grid">
-<div class="luck-display">
-<div id="luck-level" class="level-0">等待抽取</div>
-<div id="luck-desc">点击下方按钮抽取你的专属运势</div>
-</div>
-<div>
-<button class="counter-btn btn-primary" id="draw-luck-btn" style="width:100%; margin-bottom:10px;">
-<i class="fas fa-random"></i> 抽取今日运势
-</button>
-<button class="counter-btn btn-secondary" id="reset-luck-btn" style="width:100%;">
-<i class="fas fa-trash"></i> 清空记录
-</button>
-<div class="history-section" style="margin-top:20px;">
-<h3 style="margin-bottom:10px; color:#495057;">运势历史</h3>
-<div id="history-list">
-<div style="text-align:center; color:#999; padding:20px;">暂无抽取记录</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+		<button class="tab-btn active" data-tab="tab-home">
+			<i class="fas fa-house"></i> 首页
+		</button>
+		<button class="tab-btn" data-tab="tab-tools">
+			<i class="fas fa-tools"></i> 实用工具
+		</button>
+		<button class="tab-btn" data-tab="tab-links">
+			<i class="fas fa-link"></i> 快捷链接
+		</button>
+		<button class="tab-btn" data-tab="tab-media">
+			<i class="fas fa-music"></i> 音乐视频
+		</button>
+		<button class="tab-btn" data-tab="tab-articles">
+			<i class="fas fa-book-open"></i> 文章大全
+		</button>
+		<button class="tab-btn" data-tab="tab-mob">
+			<i class="fas fa-cubes"></i> Minemob
+		</button>
+		<button class="tab-btn" data-tab="tab-account">
+			<i class="fas fa-user"></i> 账户
+		</button>
+	</aside>
 
-<!-- 实用工具区 -->
-<div class="card">
-<h2 class="card-title"><i class="fas fa-tools"></i> 实用工具</h2>
-<div class="tools-grid">
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-sticky-note"></i></div>
-<div class="tool-title">便签</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">记录灵感与想法</p>
-<button class="tool-btn" id="openNotesBtn">打开便签</button>
-</div>
+	<!-- ========== 主内容区 ========== -->
+	<main class="main-area">
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-fill-drip"></i></div>
-<div class="tool-title">换肤</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">切换网站主题颜色</p>
-<button class="tool-btn" id="themeToggleBtn">切换主题</button>
-</div>
+		<!-- 头部 -->
+		<header>
+			<div>
+				<h1 class="site-title">xiaoziyi11的个人主页</h1>
+				<div class="site-subtitle">OIer | 洛谷用户 | 编程爱好者</div>
+			</div>
+			<div class="time-section" id="current-time">--</div>
+		</header>
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-key"></i></div>
-<div class="tool-title">密钥</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">生成高强度密码</p>
-<button class="tool-btn" id="openPasswordGeneratorBtn">生成密码</button>
-</div>
+		<!-- ===== 首页 ===== -->
+		<section class="tab-panel active" id="tab-home">
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-paint-brush"></i></div>
-<div class="tool-title">涂鸦板</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">画画 · 请将页面调至87%</p>
-<a href="工具/画板/index.html" class="tool-btn" target="_blank">开始</a>
-</div>
+			<!-- 计数器 -->
+			<div class="card counter-section">
+				<h2 class="card-title"><i class="fas fa-calculator"></i> 数字计数器</h2>
+				<div id="count-display">0</div>
+				<div class="counter-buttons">
+					<button class="counter-btn btn-primary" id="add-btn"><i class="fas fa-plus"></i> 增加</button>
+					<button class="counter-btn btn-secondary" id="minus-btn"><i class="fas fa-minus"></i> 减少</button>
+					<button class="counter-btn btn-primary" id="add10-btn"><i class="fas fa-forward"></i> +10</button>
+					<button class="counter-btn btn-danger" id="reset-btn"><i class="fas fa-redo"></i> 重置</button>
+				</div>
+			</div>
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-code"></i></div>
-<div class="tool-title">密电码</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">摩斯密码 · 神人间暗号</p>
-<a href="工具/密码/index.html" class="tool-btn" target="_blank">进入工具</a>
-</div>
+			<!-- 运势系统 -->
+			<div class="card">
+				<h2 class="card-title"><i class="fas fa-star"></i> 洛谷风格运势系统</h2>
+				<div class="luck-grid">
+					<div class="luck-display">
+						<div id="luck-level" class="level-0">等待抽取</div>
+						<div id="luck-desc">点击下方按钮抽取你的专属运势</div>
+					</div>
+					<div>
+						<button class="counter-btn btn-primary" id="draw-luck-btn" style="width:100%; margin-bottom:10px;">
+							<i class="fas fa-random"></i> 抽取今日运势
+						</button>
+						<button class="counter-btn btn-secondary" id="reset-luck-btn" style="width:100%;">
+							<i class="fas fa-trash"></i> 清空记录
+						</button>
+						<div class="history-section" style="margin-top:20px;">
+							<h3 style="margin-bottom:10px; color:var(--text); font-size:15px;">运势历史</h3>
+							<div id="history-list">
+								<div style="text-align:center; color:var(--text-muted); padding:20px;">暂无抽取记录</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-th"></i></div>
-<div class="tool-title">合体2048</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">合成神人数字块</p>
-<a href="小游戏/2048/index.html" class="tool-btn" target="_blank">开始游戏</a>
-</div>
+		<!-- ===== 实用工具 ===== -->
+		<section class="tab-panel" id="tab-tools">
+			<div class="card">
+				<h2 class="card-title"><i class="fas fa-tools"></i> 实用工具</h2>
+				<div class="tools-grid">
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-sticky-note"></i></div>
+						<div class="tool-title">便签</div>
+						<p>记录灵感与想法</p>
+						<button class="tool-btn" id="openNotesBtn">打开便签</button>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-fill-drip"></i></div>
+						<div class="tool-title">换肤</div>
+						<p>切换网站主题颜色</p>
+						<button class="tool-btn" id="themeToggleBtn">切换主题</button>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-key"></i></div>
+						<div class="tool-title">密钥</div>
+						<p>生成高强度密码</p>
+						<button class="tool-btn" id="openPasswordGeneratorBtn">生成密码</button>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-paint-brush"></i></div>
+						<div class="tool-title">涂鸦板</div>
+						<p>画画 · 请将页面调至87%</p>
+						<a href="工具/画板/index.html" class="tool-btn" target="_blank">开始</a>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-code"></i></div>
+						<div class="tool-title">密电码</div>
+						<p>摩斯密码 · 神人间暗号</p>
+						<a href="工具/密码/index.html" class="tool-btn" target="_blank">进入工具</a>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-th"></i></div>
+						<div class="tool-title">合体2048</div>
+						<p>合成神人数字块</p>
+						<a href="小游戏/2048/index.html" class="tool-btn" target="_blank">开始游戏</a>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-clock"></i></div>
+						<div class="tool-title">时空观测</div>
+						<p>观测当前时间维度</p>
+						<a href="工具/时间/index.html" class="tool-btn" target="_blank">开始</a>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-paint-brush"></i></div>
+						<div class="tool-title">函迹</div>
+						<p>神秘函数 by cyq142857</p>
+						<a href="小游戏/函迹/index.html" class="tool-btn" target="_blank">开始</a>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-robot"></i></div>
+						<div class="tool-title">oi教练 · 魔改</div>
+						<p>神人教练模拟器</p>
+						<a href="https://xiaoziyi111.github.io/oi/start.html" class="tool-btn" target="_blank">开始模拟</a>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-person-running"></i></div>
+						<div class="tool-title">逃离物理卷！V1.5.0</div>
+						<p>首次加载需下载资源，约2min</p>
+						<a href="小游戏/逃离物理卷/index.html" class="tool-btn" target="_blank">开始</a>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-video"></i></div>
+						<div class="tool-title">在线看视频</div>
+						<p>视频</p>
+						<a href="/视频文件/index.html" class="tool-btn" target="_blank">开始</a>
+					</div>
+					<div class="tool-card">
+						<div class="tool-icon"><i class="fas fa-paint-brush"></i></div>
+						<div class="tool-title">你画我猜</div>
+						<p>请将页面调至87%</p>
+						<a href="小游戏/你画我猜/index.html" class="tool-btn" target="_blank">开始</a>
+					</div>
+				</div>
+			</div>
+		</section>
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-clock"></i></div>
-<div class="tool-title">时空观测</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">观测当前时间维度</p>
-<a href="工具/时间/index.html" class="tool-btn" target="_blank">开始</a>
-</div>
+		<!-- ===== 快捷链接 ===== -->
+		<section class="tab-panel" id="tab-links">
+			<div class="card">
+				<h2 class="card-title"><i class="fas fa-link"></i> 快捷链接</h2>
+				<div class="tools-grid">
+					<a href="https://www.noi.cn/" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-code"></i></div>
+						<div class="tool-title">NOI官网</div>
+						<p>全国青少年信息学奥林匹克</p>
+					</a>
+					<a href="https://luogu.com.cn/" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-dragon"></i></div>
+						<div class="tool-title">洛谷官网</div>
+						<p>在线编程学习平台</p>
+					</a>
+					<a href="https://47.104.67.72/" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-fire"></i></div>
+						<div class="tool-title">FOJ</div>
+						<p>QZYC OJ</p>
+					</a>
+					<a href="https://github.com" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fab fa-github"></i></div>
+						<div class="tool-title">GitHub</div>
+						<p>代码托管平台</p>
+					</a>
+					<a href="https://www.luogu.com.cn/user/1332014" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-user-graduate"></i></div>
+						<div class="tool-title">我的洛谷</div>
+						<p>个人洛谷主页</p>
+					</a>
+				</div>
+			</div>
+		</section>
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-paint-brush"></i></div>
-<div class="tool-title">函迹</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">神秘函数 by cyq142857</p>
-<a href="小游戏/函迹/index.html" class="tool-btn" target="_blank">开始</a>
-</div>
-	
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-robot"></i></div>
-<div class="tool-title">oi教练 · 魔改</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">神人教练模拟器</p>
-<a href="https://xiaoziyi111.github.io/oi/start.html" class="tool-btn" target="_blank">开始模拟</a>
-</div>
+		<!-- ===== 音乐视频 ===== -->
+		<section class="tab-panel" id="tab-media">
+			<div class="card">
+				<h2 class="card-title"><i class="fas fa-cubes"></i> 音乐播放</h2>
+				<div class="tools-grid">
+					<a href="音频文件/index.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-cube"></i></div>
+						<div class="tool-title">Music!</div>
+						<p>开始</p>
+					</a>
+					<a href="视频文件2/index.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-cube"></i></div>
+						<div class="tool-title">MV</div>
+						<p>开始</p>
+					</a>
+					<a href="视频文件3/index.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-cube"></i></div>
+						<div class="tool-title">崩铁</div>
+						<p>开始</p>
+					</a>
+					<a href="MV文件/index.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-cube"></i></div>
+						<div class="tool-title">Music2.0</div>
+						<p>开始</p>
+					</a>
+				</div>
+			</div>
+		</section>
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-robot"></i></div>
-<div class="tool-title">逃离物理卷！V1.5.0</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">第一次加载需下载资源，预计消耗2min</p>
-<a href="小游戏/逃离物理卷/index.html" class="tool-btn" target="_blank">开始</a>
-</div>
+		<!-- ===== 文章大全 ===== -->
+		<section class="tab-panel" id="tab-articles">
+			<div class="card">
+				<h2 class="card-title"><i class="fas fa-book-open"></i> 文章大全</h2>
+				<div class="tools-grid">
+					<a href="文章/当代xiaoziyi11精神状态良好.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-brain"></i></div>
+						<div class="tool-title">精神状态良好</div>
+						<p>当代xiaoziyi11抽象实录</p>
+					</a>
+					<a href="文章/饿就吃饭.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-hamburger"></i></div>
+						<div class="tool-title">饿就吃饭</div>
+						<p>吃饭才是人生大事</p>
+					</a>
+					<a href="文章/止战之殇.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-skull-crossbones"></i></div>
+						<div class="tool-title">止战之殇</div>
+						<p>雷德王与汉堡之约</p>
+					</a>
+					<a href="文章/藏头诗.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-scroll"></i></div>
+						<div class="tool-title">神人0分作文</div>
+						<p>高考感怀七十二韵</p>
+					</a>
+					<a href="文章/神人对话.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-comment-dots"></i></div>
+						<div class="tool-title">神人对话100则</div>
+						<p>精神状态良好日常</p>
+					</a>
+					<a href="文章/神人对话2.0.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-comment"></i></div>
+						<div class="tool-title">神人对话2.0</div>
+						<p>再续100则抽象语录</p>
+					</a>
+					<a href="文章/聊天记录.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-message"></i></div>
+						<div class="tool-title">神人聊天记录</div>
+						<p>抽象语录 · 精神状态良好</p>
+					</a>
+					<a href="烂梗.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-message"></i></div>
+						<div class="tool-title">神人想法</div>
+						<p>精神状态良好</p>
+					</a>
+				</div>
+			</div>
+		</section>
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-video"></i></div>
-<div class="tool-title">在线看视频</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">视频</p>
-<a href="/视频文件/index.html" class="tool-btn" target="_blank">开始</a>
-</div>
+		<!-- ===== Minemob ===== -->
+		<section class="tab-panel" id="tab-mob">
+			<div class="card">
+				<h2 class="card-title"><i class="fas fa-cubes"></i> Minemob大全</h2>
+				<div class="tools-grid">
+					<a href="麦块生物/index.html" class="tool-card" target="_blank">
+						<div class="tool-icon"><i class="fas fa-cube"></i></div>
+						<div class="tool-title">Minemob</div>
+						<p>当代Minemob百科</p>
+					</a>
+				</div>
+			</div>
+		</section>
 
-<div class="tool-card">
-<div class="tool-icon"><i class="fas fa-paint-brush"></i></div>
-<div class="tool-title">你画我猜</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">请将页面调至87%</p>
-<a href="小游戏/你画我猜/index.html" class="tool-btn" target="_blank">开始</a>
-</div>
-</div>
-</div>
+		<!-- ===== 账户 ===== -->
+		<section class="tab-panel" id="tab-account">
+			<div class="card">
+				<h2 class="card-title"><i class="fas fa-user"></i> 账户中心</h2>
+				<div id="authArea">
+					<!-- 未登录状态 -->
+					<div id="authLoggedOut">
+						<p style="color:var(--text-muted); margin-bottom:16px;">
+							登录后可在多个设备间同步数据（后端由 Supabase 提供）。
+						</p>
+						<div style="display:flex; gap:10px; flex-wrap:wrap;">
+							<button class="counter-btn btn-primary" id="openLoginBtn">
+								<i class="fas fa-right-to-bracket"></i> 登录
+							</button>
+							<button class="counter-btn btn-secondary" id="openRegisterBtn">
+								<i class="fas fa-user-plus"></i> 注册
+							</button>
+						</div>
+					</div>
+					<!-- 已登录状态 -->
+					<div class="user-box">
+						<img id="userAvatarImg" class="user-avatar-img" alt="头像" style="display:none;">
+						<div id="userAvatar" class="user-avatar">?</div>
+						<div style="flex:1; min-width:0;">
+							<div class="user-name" id="userNickname">--</div>
+							<div class="user-email" id="userEmail" style="font-size:12px; color:var(--text-muted);"></div>
+						</div>
+						<button class="logout-btn" id="logoutBtn">退出登录</button>
+					</div>
+				</div>
+			</div>
+		</section>
 
-<!-- 快捷链接 -->
-<div class="card">
-<h2 class="card-title"><i class="fas fa-link"></i> 快捷链接</h2>
-<div class="tools-grid">
-<a href="https://www.noi.cn/" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-code"></i></div>
-<div class="tool-title">NOI官网</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">全国青少年信息学奥林匹克</p>
-</a>
-<a href="https://luogu.com.cn/" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-dragon"></i></div>
-<div class="tool-title">洛谷官网</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">在线编程学习平台</p>
-</a>
-<a href="https://47.104.67.72/" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-fire"></i></div>
-<div class="tool-title">FOJ</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">QZYC OJ</p>
-</a>
-<a href="https://github.com" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fab fa-github"></i></div>
-<div class="tool-title">GitHub</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">代码托管平台</p>
-</a>
-<a href="https://www.luogu.com.cn/user/1332014" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-user-graduate"></i></div>
-<div class="tool-title">我的洛谷</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">个人洛谷主页</p>
-</a>
-</div>
-</div>
-
-<!-- 听歌 -->
-<div class="card">
-<h2 class="card-title"><i class="fas fa-cubes"></i> 音乐播放</h2>
-<div class="tools-grid">
-<a href="音频文件/index.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-cube"></i></div>
-<div class="tool-title">Music!</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">开始</p>
-</a>
-<a href="视频文件2/index.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-cube"></i></div>
-<div class="tool-title">MV</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">开始</p>
-</a>
-<a href="视频文件3/index.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-cube"></i></div>
-<div class="tool-title">崩铁</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">开始</p>
-</a>
-<a href="MV文件/index.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-cube"></i></div>
-<div class="tool-title">Music2.0</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">开始</p>
-</a>
-</div>
-</div>
-	
-<!-- 文章大全 -->
-<div class="card">
-<h2 class="card-title"><i class="fas fa-link"></i> 文章大全</h2>
-<div class="tools-grid">
-<a href="文章/当代xiaoziyi11精神状态良好.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-brain"></i></div>
-<div class="tool-title">精神状态良好</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">当代xiaoziyi11抽象实录</p>
-</a>
-<a href="文章/饿就吃饭.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-hamburger"></i></div>
-<div class="tool-title">饿就吃饭</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">吃饭才是人生大事</p>
-</a>
-<a href="文章/止战之殇.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-skull-crossbones"></i></div>
-<div class="tool-title">止战之殇</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">雷德王与汉堡之约</p>
-</a>
-<a href="文章/藏头诗.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-scroll"></i></div>
-<div class="tool-title">神人0分作文</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">高考感怀七十二韵</p>
-</a>
-<a href="文章/神人对话.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-comment-dots"></i></div>
-<div class="tool-title">神人对话100则</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">精神状态良好日常</p>
-</a>
-<a href="文章/神人对话2.0.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-comment"></i></div>
-<div class="tool-title">神人对话2.0</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">再续100则抽象语录</p>
-</a>
-<a href="文章/聊天记录.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-message"></i></div>
-<div class="tool-title">神人聊天记录</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">抽象语录 · 精神状态良好</p>
-</a>
-<a href="烂梗.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-message"></i></div>
-<div class="tool-title">神人想法</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">精神状态良好</p>
-</a>
-</div>
-</div>
-
-<!-- Minemob大全 -->
-<div class="card">
-<h2 class="card-title"><i class="fas fa-cubes"></i> Minemob大全</h2>
-<div class="tools-grid">
-<a href="麦块生物/index.html" class="tool-card" target="_blank" style="text-decoration:none; color:inherit;">
-<div class="tool-icon"><i class="fas fa-cube"></i></div>
-<div class="tool-title">Minemob</div>
-<p style="color:#666; font-size:14px; margin-bottom:10px;">当代Minemob百科</p>
-</a>
-</div>
-</div>
-
-<!-- 底部 -->
-<footer>
-<div>© 2026 xiaoziyi11的个人网站 | 本页面数据均存储在您的浏览器本地 | last update: 2026-07-21 21:42:24</div>
-<div style="font-size:12px; color:#999; margin-top:5px;">页面加载时间: <span id="loadTime">0</span>秒</div>
-</footer>
+		<!-- 底部 -->
+		<footer>
+			<div>© 2026 xiaoziyi11的个人网站 | 本页面数据均存储在您的浏览器本地 | last update: 2026-07-21</div>
+			<div style="font-size:12px; margin-top:5px;">页面加载时间: <span id="loadTime">0</span>秒</div>
+		</footer>
+	</main>
 </div>
 
 <!-- ========== 便签模态框 ========== -->
 <div id="notesModal" class="modal">
-<div class="modal-content" id="notesModalContent">
-<button class="close-btn" id="closeNotesBtn">×</button>
-<h3 class="modal-title"><i class="fas fa-clipboard"></i> 便签备忘录</h3>
-<textarea id="notesTextarea" placeholder="在这里记录你的想法、待办事项..." style="width:100%; height:300px; padding:15px; border:1px solid #ddd; border-radius:8px; font-size:14px; resize:vertical; box-sizing:border-box;"></textarea>
-<div style="display:flex; gap:10px; margin-top:20px;">
-<button class="tool-btn" id="saveNotesBtn" style="flex:1;">保存便签</button>
-<button class="counter-btn btn-secondary" id="clearNotesBtn" style="flex:1;">清空内容</button>
-</div>
-</div>
+	<div class="modal-content">
+		<button class="close-btn" id="closeNotesBtn">×</button>
+		<h3 class="modal-title"><i class="fas fa-clipboard"></i> 便签备忘录</h3>
+		<textarea id="notesTextarea" placeholder="在这里记录你的想法、待办事项..."></textarea>
+		<div style="display:flex; gap:10px; margin-top:16px;">
+			<button class="tool-btn" id="saveNotesBtn" style="flex:1;">保存便签</button>
+			<button class="counter-btn btn-secondary" id="clearNotesBtn" style="flex:1;">清空内容</button>
+		</div>
+	</div>
 </div>
 
 <!-- ========== 密码生成器模态框 ========== -->
 <div id="passwordGeneratorModal" class="modal">
-<div class="modal-content" id="passwordModalContent" style="max-width:700px;">
-<button class="close-btn" id="closePasswordGeneratorBtn">×</button>
-<h3 class="modal-title"><i class="fas fa-key"></i> 高级密码生成器</h3>
-<div class="tool-section">
-<h4>密码类型</h4>
-<div class="input-group">
-<select id="passwordType" style="width:100%; padding:8px 12px; border-radius:8px; border:1px solid #ddd; font-size:14px;"></select>
-</div>
-<div id="passwordDescription" style="color:#666; font-size:14px; margin-top:5px; text-align:center;">选择密码类型以自动配置</div>
-</div>
-<div class="tool-section">
-<h4>密码选项</h4>
-<div style="margin-bottom:15px;">
-<label style="display:flex; align-items:center; gap:15px;">
-<span style="min-width:80px;">长度:</span>
-<input type="range" id="passwordLength" min="1" max="114" value="12" style="flex:1;">
-<span style="min-width:40px;"><span id="lengthValue">12</span> 位</span>
-</label>
-</div>
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:12px; margin-bottom:20px;">
-<label style="display:flex; align-items:center; gap:8px; padding:8px; background:#f8f9fa; border-radius:6px;">
-<input type="checkbox" id="includeUppercase" checked> 大写字母
-</label>
-<label style="display:flex; align-items:center; gap:8px; padding:8px; background:#f8f9fa; border-radius:6px;">
-<input type="checkbox" id="includeLowercase" checked> 小写字母
-</label>
-<label style="display:flex; align-items:center; gap:8px; padding:8px; background:#f8f9fa; border-radius:6px;">
-<input type="checkbox" id="includeNumbers" checked> 数字
-</label>
-<label style="display:flex; align-items:center; gap:8px; padding:8px; background:#f8f9fa; border-radius:6px;">
-<input type="checkbox" id="includeSymbols" checked> 符号
-</label>
-</div>
-<div class="action-buttons" style="display:flex; gap:10px;">
-<button class="counter-btn btn-primary" id="generatePasswordBtn" style="flex:2;">
-<i class="fas fa-sync-alt"></i> 生成新密码
-</button>
-<button class="counter-btn btn-secondary" id="refreshPasswordBtn" style="flex:1;">
-<i class="fas fa-redo"></i> 刷新
-</button>
-</div>
-</div>
-<div class="tool-section">
-<h4>生成的密码</h4>
-<div id="passwordResult" class="result-box" style="background:#f8f9fa; border:1px solid #dee2e6; border-radius:8px; padding:15px; text-align:center; font-family:monospace; font-size:18px; min-height:60px;">
-点击上方按钮生成密码
-</div>
-<div class="action-buttons" style="display:flex; gap:10px; margin-top:10px;">
-<button class="counter-btn btn-primary" id="copyPasswordBtn">
-<i class="fas fa-copy"></i> 复制密码
-</button>
-</div>
-</div>
-</div>
+	<div class="modal-content" style="max-width:700px;">
+		<button class="close-btn" id="closePasswordGeneratorBtn">×</button>
+		<h3 class="modal-title"><i class="fas fa-key"></i> 高级密码生成器</h3>
+		<div class="tool-section">
+			<h4>密码类型</h4>
+			<div class="input-group">
+				<select id="passwordType"></select>
+			</div>
+			<div id="passwordDescription" style="color:var(--text-muted); font-size:14px; margin-top:5px; text-align:center;">
+				选择密码类型以自动配置
+			</div>
+		</div>
+		<div class="tool-section">
+			<h4>密码选项</h4>
+			<div style="margin-bottom:15px;">
+				<label style="display:flex; align-items:center; gap:15px;">
+					<span style="min-width:60px;">长度:</span>
+					<input type="range" id="passwordLength" min="1" max="114" value="12" style="flex:1;">
+					<span style="min-width:40px;"><span id="lengthValue">12</span> 位</span>
+				</label>
+			</div>
+			<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:12px; margin-bottom:20px;">
+				<label style="display:flex; align-items:center; gap:8px; padding:8px; background:var(--surface-2); border-radius:6px;">
+					<input type="checkbox" id="includeUppercase" checked> 大写字母
+				</label>
+				<label style="display:flex; align-items:center; gap:8px; padding:8px; background:var(--surface-2); border-radius:6px;">
+					<input type="checkbox" id="includeLowercase" checked> 小写字母
+				</label>
+				<label style="display:flex; align-items:center; gap:8px; padding:8px; background:var(--surface-2); border-radius:6px;">
+					<input type="checkbox" id="includeNumbers" checked> 数字
+				</label>
+				<label style="display:flex; align-items:center; gap:8px; padding:8px; background:var(--surface-2); border-radius:6px;">
+					<input type="checkbox" id="includeSymbols" checked> 符号
+				</label>
+			</div>
+			<div style="display:flex; gap:10px;">
+				<button class="counter-btn btn-primary" id="generatePasswordBtn" style="flex:2;">
+					<i class="fas fa-sync-alt"></i> 生成新密码
+				</button>
+				<button class="counter-btn btn-secondary" id="refreshPasswordBtn" style="flex:1;">
+					<i class="fas fa-redo"></i> 刷新
+				</button>
+			</div>
+		</div>
+		<div class="tool-section">
+			<h4>生成的密码</h4>
+			<div id="passwordResult" class="result-box"
+				style="background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:15px; text-align:center; font-family:monospace; font-size:18px; min-height:60px;">
+				点击上方按钮生成密码
+			</div>
+			<div style="display:flex; gap:10px; margin-top:10px;">
+				<button class="counter-btn btn-primary" id="copyPasswordBtn" style="flex:1;">
+					<i class="fas fa-copy"></i> 复制密码
+				</button>
+			</div>
+		</div>
+	</div>
 </div>
 
+<!-- ========== 登录模态框 ========== -->
+<div id="loginModal" class="modal">
+	<div class="modal-content" style="max-width:420px;">
+		<button class="close-btn" id="closeLoginBtn">×</button>
+		<h3 class="modal-title"><i class="fas fa-right-to-bracket"></i> 登录</h3>
+		<form id="loginForm">
+			<div class="auth-field">
+				<label for="loginEmail">邮箱</label>
+				<input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+			</div>
+			<div class="auth-field">
+				<label for="loginPassword">密码</label>
+				<input type="password" id="loginPassword" placeholder="输入密码" autocomplete="current-password">
+			</div>
+			<div class="auth-error" id="loginError"></div>
+			<button type="submit" class="counter-btn btn-primary" id="loginSubmitBtn" style="width:100%; justify-content:center;">
+				登录
+			</button>
+		</form>
+		<div class="auth-switch">
+			还没有账号？<a id="goToRegister">去注册</a>
+		</div>
+	</div>
+</div>
+
+<!-- ========== 注册模态框 ========== -->
+<div id="registerModal" class="modal">
+	<div class="modal-content" style="max-width:420px;">
+		<button class="close-btn" id="closeRegisterBtn">×</button>
+		<h3 class="modal-title"><i class="fas fa-user-plus"></i> 注册</h3>
+		<form id="registerForm">
+			<div class="auth-field">
+				<label for="registerEmail">邮箱</label>
+				<input type="email" id="registerEmail" placeholder="you@example.com" autocomplete="email">
+			</div>
+			<div class="auth-field">
+				<label for="registerPassword">密码（至少 6 位）</label>
+				<input type="password" id="registerPassword" placeholder="输入密码" autocomplete="new-password">
+			</div>
+			<div class="auth-field">
+				<label for="registerConfirm">确认密码</label>
+				<input type="password" id="registerConfirm" placeholder="再次输入密码" autocomplete="new-password">
+			</div>
+			<div class="auth-field">
+				<label for="registerNickname">昵称</label>
+				<input type="text" id="registerNickname" placeholder="显示名称（最多20字）" maxlength="20">
+			</div>
+			<div class="auth-field">
+				<label for="registerAvatarUrl">头像链接（可选）</label>
+				<input type="url" id="registerAvatarUrl" placeholder="https://... 图片地址，可留空">
+			</div>
+			<div class="auth-error" id="registerError"></div>
+			<div class="auth-success" id="registerSuccess"></div>
+			<button type="submit" class="counter-btn btn-primary" id="registerSubmitBtn" style="width:100%; justify-content:center;">
+				注册
+			</button>
+		</form>
+		<div class="auth-switch">
+			已有账号？<a id="goToLogin">去登录</a>
+		</div>
+	</div>
+</div>
+
+<!-- 脚本加载顺序 -->
+<script src="matrix-bg.js"></script>
+<script src="supabase-config.js"></script>
+<script src="login.js"></script>
+<script src="register.js"></script>
 <script>
 // ==================== 工具函数 ====================
 function addZero(num) { return num < 10 ? '0' + num : num; }
@@ -366,6 +504,21 @@ const pageStartTime = Date.now();
 window.addEventListener('load', () => {
 	const el = document.getElementById('loadTime');
 	if (el) el.textContent = ((Date.now() - pageStartTime) / 1000).toFixed(2);
+});
+
+// ==================== 标签栏切换 ====================
+document.addEventListener('DOMContentLoaded', () => {
+	const tabBtns = document.querySelectorAll('.tab-btn');
+	const panels = document.querySelectorAll('.tab-panel');
+	tabBtns.forEach(btn => {
+		btn.addEventListener('click', () => {
+			tabBtns.forEach(b => b.classList.remove('active'));
+			panels.forEach(p => p.classList.remove('active'));
+			btn.classList.add('active');
+			const target = document.getElementById(btn.dataset.tab);
+			if (target) target.classList.add('active');
+		});
+	});
 });
 
 // ==================== 计数器系统 ====================
@@ -398,14 +551,14 @@ const luckConfig = [
 	{ level: 5, name: '吉', class: 'level-5', desc: '思路清晰，调试效率高，适合攻克中等偏难题' },
 	{ level: 6, name: '大吉', class: 'level-6', desc: '欧气附体，难题也能轻松想出解法，效率拉满' },
 	{ level: 7, name: '欧皇', class: 'level-7', desc: '天选之子！今天写的代码0bug，所有题目一遍过' }
-	];
+];
 let luckHistory = JSON.parse(localStorage.getItem('luckHistory')) || [];
 
 function updateLuckHistoryDisplay() {
 	const historyListEl = document.getElementById('history-list');
 	if (!historyListEl) return;
 	if (luckHistory.length === 0) {
-		historyListEl.innerHTML = '<div style="text-align:center; color:#999; padding:20px;">暂无抽取记录</div>';
+		historyListEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px;">暂无抽取记录</div>';
 		return;
 	}
 	let html = '';
@@ -420,12 +573,12 @@ function drawLuck() {
 	const luckLevelEl = document.getElementById('luck-level');
 	const luckDescEl = document.getElementById('luck-desc');
 	if (!drawBtn || !luckLevelEl || !luckDescEl) return;
-	
+
 	drawBtn.disabled = true;
 	drawBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 抽取中...';
 	luckLevelEl.textContent = '计算中...';
 	luckDescEl.textContent = '正在分析你的运势数据...';
-	
+
 	setTimeout(() => {
 		const weights = [0.05, 0.1, 0.15, 0.2, 0.18, 0.15, 0.1, 0.07];
 		const random = Math.random();
@@ -438,14 +591,14 @@ function drawLuck() {
 		luckLevelEl.className = currentLuck.class;
 		luckLevelEl.textContent = currentLuck.name;
 		luckDescEl.textContent = currentLuck.desc;
-		
+
 		const now = new Date();
 		const timeStr = `${now.getFullYear()}-${addZero(now.getMonth() + 1)}-${addZero(now.getDate())} ${addZero(now.getHours())}:${addZero(now.getMinutes())}`;
 		luckHistory.unshift({ time: timeStr, name: currentLuck.name, desc: currentLuck.desc });
 		if (luckHistory.length > 50) luckHistory = luckHistory.slice(0, 50);
 		localStorage.setItem('luckHistory', JSON.stringify(luckHistory));
 		updateLuckHistoryDisplay();
-		
+
 		drawBtn.disabled = false;
 		drawBtn.innerHTML = '<i class="fas fa-random"></i> 抽取今日运势';
 		showNotification(`抽取到【${currentLuck.name}】运势！`);
@@ -506,30 +659,24 @@ function clearNotes() {
 	}
 }
 
-// ==================== 主题切换 ====================
+// ==================== 主题切换（黑绿白 / 天蓝白） ====================
 let currentTheme = localStorage.getItem('siteTheme') || 'light';
-function toggleTheme() {
+function applyTheme(theme) {
 	const body = document.body;
-	if (currentTheme === 'light') {
-		body.style.background = 'linear-gradient(135deg, #2c3e50 0%, #1a1a2e 100%)';
-		body.style.color = '#f8f9fa';
+	if (theme === 'dark') {
 		body.classList.add('dark-theme');
-		currentTheme = 'dark';
 	} else {
-		body.style.background = 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)';
-		body.style.color = '#333';
 		body.classList.remove('dark-theme');
-		currentTheme = 'light';
 	}
-	localStorage.setItem('siteTheme', currentTheme);
-	showNotification(`已切换到${currentTheme === 'light' ? '亮色' : '暗色'}主题`);
+	currentTheme = theme;
+	localStorage.setItem('siteTheme', theme);
 }
-if (localStorage.getItem('siteTheme') === 'dark') {
-	document.body.style.background = 'linear-gradient(135deg, #2c3e50 0%, #1a1a2e 100%)';
-	document.body.style.color = '#f8f9fa';
-	document.body.classList.add('dark-theme');
-	currentTheme = 'dark';
+function toggleTheme() {
+	const next = currentTheme === 'light' ? 'dark' : 'light';
+	applyTheme(next);
+	showNotification(`已切换到${next === 'light' ? '天蓝亮色' : '黑绿暗色'}主题`);
 }
+applyTheme(currentTheme);
 
 // ==================== 密码生成器 ====================
 const passwordTypes = {
@@ -555,12 +702,12 @@ function selectPasswordType() {
 	const typeSelect = document.getElementById('passwordType');
 	const config = passwordTypes[typeSelect ? typeSelect.value : 'medium-security'];
 	if (!config) return;
-	
+
 	const lengthInput = document.getElementById('passwordLength');
 	const lengthDisplay = document.getElementById('lengthValue');
 	if (lengthInput) lengthInput.value = config.length;
 	if (lengthDisplay) lengthDisplay.textContent = config.length;
-	
+
 	const checkboxes = {
 		includeUppercase: document.getElementById('includeUppercase'),
 		includeLowercase: document.getElementById('includeLowercase'),
@@ -571,7 +718,7 @@ function selectPasswordType() {
 	if (checkboxes.includeLowercase) checkboxes.includeLowercase.checked = config.lowercase;
 	if (checkboxes.includeNumbers) checkboxes.includeNumbers.checked = config.numbers;
 	if (checkboxes.includeSymbols) checkboxes.includeSymbols.checked = config.symbols;
-	
+
 	const descEl = document.getElementById('passwordDescription');
 	if (descEl) descEl.textContent = config.description;
 	generatePassword();
@@ -595,23 +742,23 @@ function generatePassword() {
 	const includeSymbols = document.getElementById('includeSymbols')?.checked || false;
 	const resultEl = document.getElementById('passwordResult');
 	if (!resultEl) return;
-	
+
 	if (!includeUppercase && !includeLowercase && !includeNumbers && !includeSymbols) {
 		alert('请至少选择一种字符类型！');
 		return;
 	}
-	
+
 	const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 	const lowercase = 'abcdefghijklmnopqrstuvwxyz';
 	const numbers = '0123456789';
 	const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
-	
+
 	let charPool = '', requiredChars = [];
 	if (includeUppercase) { charPool += uppercase; requiredChars.push(uppercase[Math.floor(Math.random() * uppercase.length)]); }
 	if (includeLowercase) { charPool += lowercase; requiredChars.push(lowercase[Math.floor(Math.random() * lowercase.length)]); }
 	if (includeNumbers) { charPool += numbers; requiredChars.push(numbers[Math.floor(Math.random() * numbers.length)]); }
 	if (includeSymbols) { charPool += symbols; requiredChars.push(symbols[Math.floor(Math.random() * symbols.length)]); }
-	
+
 	let password = requiredChars.join('');
 	for (let i = password.length; i < length; i++) {
 		password += charPool[Math.floor(Math.random() * charPool.length)];
@@ -646,25 +793,90 @@ function copyPassword() {
 }
 
 // ==================== 通知系统 ====================
-function showNotification(message, type = 'info') {
+window.showNotification = function showNotification(message, type = 'info') {
 	const notification = document.createElement('div');
-	const colors = { success: '#28a745', error: '#dc3545', info: '#007bff' };
+	const colors = { success: 'var(--success)', error: 'var(--danger)', info: 'var(--primary)' };
 	notification.style.cssText = `
 	position: fixed; top: 20px; right: 20px;
-	background: ${colors[type] || colors.info}; color: white;
-	padding: 15px 20px; border-radius: 8px;
-	box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999;
+	background: ${colors[type] || colors.info}; color: #fff;
+	padding: 14px 20px; border-radius: 10px;
+	box-shadow: 0 4px 16px rgba(0,0,0,0.25); z-index: 10000;
 	animation: slideIn 0.3s ease;
-	max-width: 400px;
+	max-width: 400px; font-size: 14px;
 	`;
 	const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
 	notification.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> <span style="margin-left:10px;">${message}</span>`;
 	document.body.appendChild(notification);
 	setTimeout(() => {
 		notification.style.animation = 'slideOut 0.3s ease';
-		setTimeout(() => document.body.removeChild(notification), 300);
+		setTimeout(() => notification.remove(), 300);
 	}, 3000);
-}
+};
+
+// ==================== 账户 UI 管理 ====================
+window.AuthUI = {
+	async refresh(user) {
+		const loggedOut = document.getElementById('authLoggedOut');
+		const loggedIn = document.getElementById('authLoggedIn');
+		if (!loggedOut || !loggedIn) return;
+
+		if (!user || !user.email) {
+			loggedOut.style.display = 'block';
+			loggedIn.style.display = 'none';
+			return;
+		}
+
+		loggedOut.style.display = 'none';
+		loggedIn.style.display = 'block';
+
+		const emailEl = document.getElementById('userEmail');
+		const nickEl = document.getElementById('userNickname');
+		const avatarImg = document.getElementById('userAvatarImg');
+		const avatarFallback = document.getElementById('userAvatar');
+
+		if (emailEl) emailEl.textContent = user.email;
+
+		// 默认值：用 metadata 或邮箱前缀
+		let nickname = user.user_metadata?.nickname || (user.email || '').split('@')[0] || '用户';
+		let avatarUrl = user.user_metadata?.avatar_url || null;
+
+		// 从 profiles 表读取（触发器已自动建行）
+		if (window.supabaseClient) {
+			try {
+				const { data, error } = await window.supabaseClient
+					.from('profiles')
+					.select('nickname, avatar_url')
+					.eq('id', user.id)
+					.maybeSingle();
+
+				if (!error && data) {
+					if (data.nickname) nickname = data.nickname;
+					if (data.avatar_url) avatarUrl = data.avatar_url;
+				}
+			} catch (_) { /* 忽略，用 metadata 兜底 */ }
+		}
+
+		if (nickEl) nickEl.textContent = nickname;
+
+		if (avatarUrl) {
+			if (avatarImg) {
+				avatarImg.src = avatarUrl;
+				avatarImg.style.display = 'block';
+				avatarImg.onerror = () => {
+					avatarImg.style.display = 'none';
+					if (avatarFallback) avatarFallback.style.display = 'flex';
+				};
+			}
+			if (avatarFallback) avatarFallback.style.display = 'none';
+		} else {
+			if (avatarImg) avatarImg.style.display = 'none';
+			if (avatarFallback) {
+				avatarFallback.style.display = 'flex';
+				avatarFallback.textContent = (nickname || '?').charAt(0).toUpperCase();
+			}
+		}
+	}
+};
 
 // ==================== 事件绑定 ====================
 document.addEventListener('DOMContentLoaded', () => {
@@ -673,41 +885,54 @@ document.addEventListener('DOMContentLoaded', () => {
 	document.getElementById('minus-btn')?.addEventListener('click', () => addCount(-1));
 	document.getElementById('add10-btn')?.addEventListener('click', () => addCount(10));
 	document.getElementById('reset-btn')?.addEventListener('click', resetCounter);
-	
+
 	// 运势
 	document.getElementById('draw-luck-btn')?.addEventListener('click', drawLuck);
 	document.getElementById('reset-luck-btn')?.addEventListener('click', resetLuckHistory);
-	
+
 	// 便签
 	document.getElementById('openNotesBtn')?.addEventListener('click', openNotes);
 	document.getElementById('closeNotesBtn')?.addEventListener('click', closeNotes);
 	document.getElementById('saveNotesBtn')?.addEventListener('click', saveNotes);
 	document.getElementById('clearNotesBtn')?.addEventListener('click', clearNotes);
-	
+
 	// 主题
 	document.getElementById('themeToggleBtn')?.addEventListener('click', toggleTheme);
-	
+
 	// 密码生成器
 	document.getElementById('openPasswordGeneratorBtn')?.addEventListener('click', openPasswordGenerator);
 	document.getElementById('closePasswordGeneratorBtn')?.addEventListener('click', closePasswordGenerator);
 	document.getElementById('generatePasswordBtn')?.addEventListener('click', generatePassword);
 	document.getElementById('refreshPasswordBtn')?.addEventListener('click', generatePassword);
 	document.getElementById('copyPasswordBtn')?.addEventListener('click', copyPassword);
-	
+
 	document.getElementById('passwordLength')?.addEventListener('input', function () {
 		const display = document.getElementById('lengthValue');
 		if (display) display.textContent = this.value;
 	});
 	document.getElementById('passwordType')?.addEventListener('change', selectPasswordType);
-	
-	// 点击模态框外部关闭
+
+	// 模态框点击遮罩关闭
 	document.getElementById('notesModal')?.addEventListener('click', function (e) {
 		if (e.target === this) closeModal('notesModal');
 	});
 	document.getElementById('passwordGeneratorModal')?.addEventListener('click', function (e) {
 		if (e.target === this) closeModal('passwordGeneratorModal');
 	});
-	
+
+	// 账户面板上的注册按钮
+	document.getElementById('openRegisterBtn')?.addEventListener('click', () => {
+		if (window.RegisterModule) window.RegisterModule.open();
+	});
+
+	// 退出登录
+	document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+		if (!window.supabaseClient) return;
+		await window.supabaseClient.auth.signOut();
+		await window.AuthUI.refresh(null);
+		showNotification('已退出登录', 'info');
+	});
+
 	// 键盘快捷键
 	document.addEventListener('keydown', (event) => {
 		if ((event.ctrlKey || event.metaKey) && event.key === 's') {
@@ -718,31 +943,26 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (event.key === 'Escape') {
 			closeModal('notesModal');
 			closeModal('passwordGeneratorModal');
+			if (window.LoginModule) window.LoginModule.close();
+			if (window.RegisterModule) window.RegisterModule.close();
 		}
 		if (event.key === ' ' && !event.target.matches('textarea, input, button, select')) {
 			event.preventDefault();
 			addCount(1);
 		}
 	});
+
+	// Supabase 初始化完成后监听登录状态
+	window.addEventListener('supabase-ready', async () => {
+		const { data: { session } } = await window.supabaseClient.auth.getSession();
+		window.AuthUI.refresh(session?.user || null);
+
+		window.supabaseClient.auth.onAuthStateChange((_event, session) => {
+			window.AuthUI.refresh(session?.user || null);
+		});
+	});
 });
 </script>
 
-<!-- 可选：反调试模块（如不需要可删除） -->
-<script type="importmap">
-{
-	"imports": {
-		"anti-debug": "https://cdn.jsdelivr.net/npm/@sgysldz/anti-debug@1.0.0/dist/index.js"
-	}
-}
-</script>
-<script type="module">
-import { startAntiDebugGuard } from 'anti-debug';
-startAntiDebugGuard({
-	intervalMs: 2500,
-	skipInDevelopment: true,
-	uiBlock: true,
-	onThreat(reason) { console.warn('检测到调试行为:', reason); }
-});
-</script>
 </body>
 </html>
