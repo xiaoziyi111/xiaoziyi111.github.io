@@ -37,7 +37,7 @@
 		<div class="chat-header" id="chatHeader">
 			<div class="chat-title" id="chatTitle">请选择一个群</div>
 			<div class="chat-actions">
-				<button class="icon-btn" id="deleteGroupBtn" style="display:none;" title="删除本群"><i class="fas fa-trash"></i></button>
+				<button class="icon-btn" id="deleteGroupBtn" style="display:none;" title="解散本群"><i class="fas fa-trash"></i></button>
 			</div>
 		</div>
 		<div class="message-list" id="messageList">
@@ -126,10 +126,19 @@
 	<div class="modal-content admin-content">
 		<button class="close-btn" id="closeAdminModal">×</button>
 		<h3><i class="fas fa-shield-halved"></i> 管理后台</h3>
+
 		<div class="admin-section">
 			<h4>所有群组</h4>
 			<div id="adminGroupsList" class="admin-list"></div>
 		</div>
+
+		<div class="admin-section">
+			<h4>群成员管理 <small id="adminSelectedGroupName" style="color:var(--text-muted); font-weight:400;"></small></h4>
+			<div id="adminMembersList" class="admin-list">
+				<div class="empty-tip">点上方某个群的「管理成员」</div>
+			</div>
+		</div>
+
 		<div class="admin-section">
 			<h4>用户管理</h4>
 			<div id="adminUsersList" class="admin-list"></div>

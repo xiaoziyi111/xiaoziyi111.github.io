@@ -1,5 +1,5 @@
 // ============================================================
-// 聊天室逻辑（完整版）
+// 聊天室逻辑（完整版 + 管理后台增强）
 // ============================================================
 (function () {
 	'use strict';
@@ -11,6 +11,7 @@
 	let currentGroupId = null;
 	let groups = [];
 	let realtimeChannel = null;
+	let adminSelectedGroupId = null;
 
 	// ========== 工具 ==========
 	function timeStr(ts) {
@@ -160,7 +161,7 @@
 
 	async function deleteGroup() {
 		if (!currentGroupId) return;
-		if (!confirm('确定删除当前群组及所有消息？')) return;
+		if (!confirm('确定解散当前群组及所有消息？')) return;
 		const { error } = await window.supabaseClient.from('groups').delete().eq('id', currentGroupId);
 		if (error) { alert(error.message); return; }
 		currentGroupId = null;
@@ -402,39 +403,118 @@
 	async function openAdmin() {
 		if (!isAdmin) return;
 		$('adminModal').classList.add('show');
+		adminSelectedGroupId = null;
 		await loadAdminData();
 	}
+
 	async function loadAdminData() {
-		const { data: gs } = await window.supabaseClient.from('groups').select('*').order('created_at');
+		// 群组列表
+		const { data: gs } = await window.supabaseClient
+			.from('groups').select('*').order('created_at');
 		$('adminGroupsList').innerHTML = (gs || []).map(g => `
 			<div class="admin-item">
-				<span><i class="fas fa-users"></i> ${esc(g.name)}</span>
-				<button data-group-id="${g.id}">删除群</button>
+				<span><i class="fas fa-users"></i> ${esc(g.name)}
+					<small style="color:var(--text-muted)">(${g.join_mode === 'open' ? '公开' : g.join_mode === 'approval' ? '需审核' : '需密码'})</small>
+				</span>
+				<div style="display:flex; gap:6px;">
+					<button data-manage="${g.id}" style="color:var(--primary); border-color:var(--primary);">管理成员</button>
+					<button data-group-id="${g.id}">解散</button>
+				</div>
 			</div>
 		`).join('') || '<div class="empty-tip">暂无群组</div>';
-		$('adminGroupsList').querySelectorAll('button').forEach(b => {
+
+		$('adminGroupsList').querySelectorAll('[data-manage]').forEach(b => {
+			b.addEventListener('click', () => {
+				adminSelectedGroupId = Number(b.dataset.manage);
+				const g = (gs || []).find(x => x.id === adminSelectedGroupId);
+				$('adminSelectedGroupName').textContent = g ? `— ${g.name}` : '';
+				loadAdminMembers();
+			});
+		});
+		$('adminGroupsList').querySelectorAll('[data-group-id]').forEach(b => {
 			b.addEventListener('click', async () => {
-				if (!confirm('确定删除该群及所有消息？')) return;
+				if (!confirm('确定解散该群及所有消息、成员、申请？')) return;
 				await window.supabaseClient.from('groups').delete().eq('id', Number(b.dataset.groupId));
+				if (adminSelectedGroupId === Number(b.dataset.groupId)) {
+					adminSelectedGroupId = null;
+					$('adminSelectedGroupName').textContent = '';
+					$('adminMembersList').innerHTML = '<div class="empty-tip">点上方某个群的「管理成员」</div>';
+				}
 				await loadAdminData();
 				await loadGroups();
 			});
 		});
 
-		const { data: users } = await window.supabaseClient.from('profiles').select('*').order('created_at');
+		// 用户列表
+		const { data: users } = await window.supabaseClient
+			.from('profiles').select('*').order('created_at');
 		$('adminUsersList').innerHTML = (users || []).map(u => `
 			<div class="admin-item">
-				<span>${esc(u.nickname)} ${u.is_banned ? '<span class="banned-tag">已封</span>' : ''}</span>
+				<span>${esc(u.nickname)} <small style="color:var(--text-muted)">${esc(u.id.slice(0, 8))}</small>
+					${u.is_banned ? '<span class="banned-tag">已封</span>' : ''}
+				</span>
 				<button class="${u.is_banned ? 'unban' : 'ban'}" data-uid="${u.id}" data-banned="${u.is_banned}">
 					${u.is_banned ? '解封' : '封禁'}
 				</button>
 			</div>
 		`).join('');
+
 		$('adminUsersList').querySelectorAll('button').forEach(b => {
 			b.addEventListener('click', async () => {
 				const uid = b.dataset.uid;
 				const banned = b.dataset.banned === 'true';
 				await window.supabaseClient.from('profiles').update({ is_banned: !banned }).eq('id', uid);
+				await loadAdminData();
+			});
+		});
+	}
+
+	async function loadAdminMembers() {
+		if (!adminSelectedGroupId) return;
+		const el = $('adminMembersList');
+		el.innerHTML = '<div class="empty-tip">加载中...</div>';
+
+		const { data: gms, error } = await window.supabaseClient
+			.from('group_members')
+			.select('user_id, role, joined_at, profiles:user_id(nickname, is_banned)')
+			.eq('group_id', adminSelectedGroupId);
+		if (error) { el.innerHTML = `<div class="empty-tip">加载失败：${esc(error.message)}</div>`; return; }
+		if (!gms?.length) { el.innerHTML = '<div class="empty-tip">该群暂无成员</div>'; return; }
+
+		el.innerHTML = gms.map(m => {
+			const p = m.profiles || {};
+			return `
+			<div class="admin-item">
+				<span>${esc(p.nickname || '用户')}
+					${m.role === 'owner' ? '<span class="owner-tag">群主</span>' : ''}
+					${p.is_banned ? '<span class="banned-tag">已封</span>' : ''}
+				</span>
+				<div style="display:flex; gap:6px;">
+					${m.role !== 'owner' ? `<button data-kick="${m.user_id}">踢出</button>` : ''}
+					<button data-toggle-ban="${m.user_id}" data-banned="${p.is_banned}">
+						${p.is_banned ? '解封' : '封禁'}
+					</button>
+				</div>
+			</div>`;
+		}).join('');
+
+		el.querySelectorAll('[data-kick]').forEach(b => {
+			b.addEventListener('click', async () => {
+				if (!confirm('确定把该成员踢出群？')) return;
+				const { error } = await window.supabaseClient
+					.from('group_members').delete()
+					.eq('group_id', adminSelectedGroupId).eq('user_id', b.dataset.kick);
+				if (error) { alert('踢出失败：' + error.message); return; }
+				await loadAdminMembers();
+				await loadGroups();
+			});
+		});
+		el.querySelectorAll('[data-toggle-ban]').forEach(b => {
+			b.addEventListener('click', async () => {
+				const uid = b.dataset.toggleBan;
+				const banned = b.dataset.banned === 'true';
+				await window.supabaseClient.from('profiles').update({ is_banned: !banned }).eq('id', uid);
+				await loadAdminMembers();
 				await loadAdminData();
 			});
 		});
