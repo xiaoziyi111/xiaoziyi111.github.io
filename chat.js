@@ -1,5 +1,5 @@
 // ============================================================
-// 聊天室逻辑
+// 聊天室逻辑（完整版）
 // ============================================================
 (function () {
 	'use strict';
@@ -64,19 +64,20 @@
 	}
 
 	async function initAfterLogin() {
+		if (!currentUser || !currentProfile) return;
 		$('authOverlay').classList.add('hidden');
-		$('meNickname').textContent = currentProfile?.nickname || '用户';
-		if (currentProfile?.avatar_url) {
+		$('meNickname').textContent = currentProfile.nickname || '用户';
+		if (currentProfile.avatar_url) {
 			$('meAvatarImg').src = currentProfile.avatar_url;
 			$('meAvatarImg').style.display = 'block';
 			$('meAvatarFallback').style.display = 'none';
 		} else {
 			$('meAvatarImg').style.display = 'none';
 			$('meAvatarFallback').style.display = 'flex';
-			$('meAvatarFallback').textContent = (currentProfile?.nickname || '?').charAt(0).toUpperCase();
+			$('meAvatarFallback').textContent = (currentProfile.nickname || '?').charAt(0).toUpperCase();
 		}
-		if (isAdmin) $('adminBtn').style.display = 'block';
-		if (currentProfile?.is_banned) {
+		$('adminBtn').style.display = isAdmin ? 'block' : 'none';
+		if (currentProfile.is_banned) {
 			$('chatInputArea').style.display = 'none';
 			$('bannedTip').style.display = 'block';
 		} else {
@@ -89,9 +90,13 @@
 
 	// ========== 群组 ==========
 	async function loadGroups() {
-		const { data, error } = await window.supabaseClient
-			.from('groups').select('*').order('created_at', { ascending: true });
-		if (error) { console.error(error); return; }
+		if (!currentUser?.id) { groups = []; renderGroups(); return; }
+		const { data: memberships } = await window.supabaseClient
+			.from('group_members').select('group_id').eq('user_id', currentUser.id);
+		const ids = (memberships || []).map(m => m.group_id);
+		if (!ids.length) { groups = []; renderGroups(); return; }
+		const { data } = await window.supabaseClient
+			.from('groups').select('*').in('id', ids).order('created_at');
 		groups = data || [];
 		renderGroups();
 	}
@@ -99,16 +104,19 @@
 	function renderGroups() {
 		const el = $('groupList');
 		if (!groups.length) {
-			el.innerHTML = '<div class="empty-tip">还没有群组，点右上角 + 创建</div>';
+			el.innerHTML = '<div class="empty-tip">还没有加入群组，点右上角 + 创建或搜索加入</div>';
 			return;
 		}
-		el.innerHTML = groups.map(g => `
+		el.innerHTML = groups.map(g => {
+			const owner = g.owner_id === currentUser?.id;
+			const tag = owner ? '我的' : (g.join_mode === 'approval' ? '需审核' : g.join_mode === 'password' ? '需密码' : '');
+			return `
 			<div class="group-item ${g.id === currentGroupId ? 'active' : ''}" data-id="${g.id}">
 				<i class="fas fa-users"></i>
 				<span>${esc(g.name)}</span>
-				${g.owner_id === currentUser?.id ? '<span class="owner-tag">我的</span>' : ''}
-			</div>
-		`).join('');
+				${tag ? `<span class="owner-tag">${tag}</span>` : ''}
+			</div>`;
+		}).join('');
 		el.querySelectorAll('.group-item').forEach(item => {
 			item.addEventListener('click', () => selectGroup(Number(item.dataset.id)));
 		});
@@ -126,19 +134,27 @@
 
 	async function createGroup() {
 		const name = $('newGroupName').value.trim();
+		const mode = $('newGroupJoinMode').value;
+		const pwd = $('newGroupPassword').value.trim();
 		const errEl = $('createGroupError');
 		errEl.textContent = '';
+		if (!currentUser?.id) { errEl.textContent = '请先登录'; return; }
 		if (!name) { errEl.textContent = '请输入群名称'; return; }
+		if (mode === 'password' && !pwd) { errEl.textContent = '密码模式请填写加群密码'; return; }
+
 		const { error } = await window.supabaseClient.from('groups').insert({
-			name, owner_id: currentUser.id
+			name,
+			owner_id: currentUser.id,
+			join_mode: mode,
+			join_password: mode === 'password' ? pwd : null
 		});
 		if (error) {
-			if (error.code === '23505') errEl.textContent = '你已创建过一个群，每人只能建一个';
-			else errEl.textContent = error.message;
+			errEl.textContent = error.message.includes('每人只能创建一个群') ? '你已创建过一个群，每人只能建一个' : error.message;
 			return;
 		}
 		$('createGroupModal').classList.remove('show');
 		$('newGroupName').value = '';
+		$('newGroupPassword').value = '';
 		await loadGroups();
 	}
 
@@ -154,16 +170,87 @@
 		await loadGroups();
 	}
 
+	// ========== 发现 / 加入群 ==========
+	async function openDiscover() {
+		$('discoverModal').classList.add('show');
+		const { data: myGm } = await window.supabaseClient
+			.from('group_members').select('group_id').eq('user_id', currentUser.id);
+		const joined = new Set((myGm || []).map(m => m.group_id));
+		const { data: all } = await window.supabaseClient
+			.from('groups').select('*').order('created_at');
+		const list = (all || []).filter(g => !joined.has(g.id));
+		const el = $('discoverList');
+		if (!list.length) { el.innerHTML = '<div class="empty-tip">没有可加入的群</div>'; return; }
+
+		el.innerHTML = list.map(g => `
+			<div class="discover-item">
+				<span>${esc(g.name)}
+					<small style="color:var(--text-muted)">
+						${g.join_mode === 'open' ? '公开' : g.join_mode === 'approval' ? '需审核' : '需密码'}
+					</small>
+				</span>
+				<div style="display:flex; gap:6px; align-items:center;">
+					${g.join_mode === 'password' ? '<input type="password" placeholder="密码" data-pwd>' : ''}
+					<button class="primary-btn" style="padding:5px 10px; font-size:12px;" data-join="${g.id}">加入</button>
+				</div>
+			</div>
+		`).join('');
+
+		el.querySelectorAll('[data-join]').forEach(btn => {
+			btn.addEventListener('click', async () => {
+				const gid = Number(btn.dataset.join);
+				const g = list.find(x => x.id === gid);
+				const pwdInput = btn.parentElement.querySelector('[data-pwd]');
+				await joinGroup(g, pwdInput?.value || '');
+			});
+		});
+	}
+
+	async function joinGroup(g, pwd) {
+		if (!g) return;
+		if (g.join_mode === 'password' && pwd !== g.join_password) {
+			alert('密码错误'); return;
+		}
+		if (g.join_mode === 'open' || g.join_mode === 'password') {
+			const { error } = await window.supabaseClient.from('group_members').insert({
+				group_id: g.id, user_id: currentUser.id, role: 'member'
+			});
+			if (error) { alert(error.message); return; }
+			alert('已加入群聊');
+			$('discoverModal').classList.remove('show');
+			await loadGroups();
+		} else {
+			const { error } = await window.supabaseClient.from('group_requests').insert({
+				group_id: g.id, user_id: currentUser.id
+			});
+			if (error) { alert(error.message); return; }
+			alert('申请已提交，等待群主审核');
+			$('discoverModal').classList.remove('show');
+		}
+	}
+
 	// ========== 消息 ==========
 	async function loadMessages() {
 		if (!currentGroupId) return;
-		const { data, error } = await window.supabaseClient
-			.from('messages').select('*, profiles(nickname, avatar_url)')
+		const { data: msgs, error } = await window.supabaseClient
+			.from('messages').select('*')
 			.eq('group_id', currentGroupId)
 			.order('created_at', { ascending: true })
 			.limit(200);
 		if (error) { console.error(error); return; }
-		renderMessages(data || []);
+
+		const userIds = [...new Set((msgs || []).map(m => m.user_id))];
+		let profileMap = {};
+		if (userIds.length) {
+			const { data: profiles } = await window.supabaseClient
+				.from('profiles').select('id, nickname, avatar_url').in('id', userIds);
+			(profiles || []).forEach(p => profileMap[p.id] = p);
+		}
+		const enriched = (msgs || []).map(m => ({
+			...m,
+			profiles: profileMap[m.user_id] || { nickname: '用户', avatar_url: null }
+		}));
+		renderMessages(enriched);
 	}
 
 	function renderMessages(msgs) {
@@ -221,28 +308,70 @@
 		await loadMessages();
 	}
 
-	// ========== 成员 ==========
+	// ========== 成员与入群申请 ==========
 	async function loadMembers() {
 		if (!currentGroupId) return;
-		const group = groups.find(g => g.id === currentGroupId);
-		const { data: msgs } = await window.supabaseClient
-			.from('messages').select('user_id').eq('group_id', currentGroupId);
-		const ids = [...new Set((msgs || []).map(m => m.user_id))];
-		if (group && !ids.includes(group.owner_id)) ids.push(group.owner_id);
+		const { data: gms } = await window.supabaseClient
+			.from('group_members')
+			.select('user_id, role, profiles:user_id(nickname, avatar_url, is_banned)')
+			.eq('group_id', currentGroupId);
 		const el = $('memberList');
-		if (!ids.length) { el.innerHTML = '<div class="empty-tip">暂无成员</div>'; return; }
-		const { data: profiles } = await window.supabaseClient
-			.from('profiles').select('id, nickname, avatar_url, is_banned').in('id', ids);
-		el.innerHTML = (profiles || []).map(p => `
-			<div class="member-item">
-				${p.avatar_url
-					? `<img class="avatar-sm" src="${esc(p.avatar_url)}">`
-					: `<div class="avatar-fallback">${esc((p.nickname||'?').charAt(0).toUpperCase())}</div>`}
-				<span>${esc(p.nickname)}</span>
-				${p.is_banned ? '<span class="banned-tag">已封</span>' : ''}
-				${p.id === group?.owner_id ? '<span class="owner-tag">群主</span>' : ''}
+		if (!gms?.length) { el.innerHTML = '<div class="empty-tip">暂无成员</div>'; }
+		else {
+			el.innerHTML = gms.map(m => {
+				const p = m.profiles || {};
+				return `
+				<div class="member-item">
+					${p.avatar_url ? `<img class="avatar-sm" src="${esc(p.avatar_url)}">` : `<div class="avatar-fallback">${esc((p.nickname || '?').charAt(0).toUpperCase())}</div>`}
+					<span>${esc(p.nickname || '用户')}</span>
+					${m.role === 'owner' ? '<span class="owner-tag">群主</span>' : ''}
+					${p.is_banned ? '<span class="banned-tag">已封</span>' : ''}
+				</div>`;
+			}).join('');
+		}
+		loadRequests();
+	}
+
+	async function loadRequests() {
+		if (!currentGroupId) return;
+		const group = groups.find(g => g.id === currentGroupId);
+		const el = $('requestList');
+		if (!group || group.owner_id !== currentUser.id) {
+			el.innerHTML = '<div class="empty-tip">仅群主可见</div>'; return;
+		}
+		const { data } = await window.supabaseClient
+			.from('group_requests')
+			.select('*, profiles:user_id(nickname)')
+			.eq('group_id', currentGroupId).eq('status', 'pending');
+		if (!data?.length) { el.innerHTML = '<div class="empty-tip">暂无申请</div>'; return; }
+		el.innerHTML = data.map(r => `
+			<div class="request-item">
+				<span>${esc(r.profiles?.nickname || '用户')} 申请加入</span>
+				<div class="actions">
+					<button class="approve" data-approve="${r.id}">通过</button>
+					<button class="reject" data-reject="${r.id}">拒绝</button>
+				</div>
 			</div>
 		`).join('');
+		el.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => handleRequest(Number(b.dataset.approve), 'approved')));
+		el.querySelectorAll('[data-reject]').forEach(b => b.addEventListener('click', () => handleRequest(Number(b.dataset.reject), 'rejected')));
+	}
+
+	async function handleRequest(reqId, status) {
+		const { data: req } = await window.supabaseClient
+			.from('group_requests').select('*').eq('id', reqId).maybeSingle();
+		if (!req) return;
+		if (status === 'approved') {
+			const { error } = await window.supabaseClient.from('group_members').insert({
+				group_id: req.group_id, user_id: req.user_id, role: 'member'
+			});
+			if (error && !String(error.message).includes('duplicate')) {
+				alert('操作失败：' + error.message); return;
+			}
+		}
+		await window.supabaseClient.from('group_requests').update({ status }).eq('id', reqId);
+		await loadRequests();
+		await loadMembers();
 	}
 
 	// ========== Realtime ==========
@@ -259,6 +388,13 @@
 			.on('postgres_changes', { event: '*', schema: 'public', table: 'groups' }, () => {
 				loadGroups();
 			})
+			.on('postgres_changes', { event: '*', schema: 'public', table: 'group_members' }, payload => {
+				if (payload.new?.group_id === currentGroupId || payload.old?.group_id === currentGroupId) loadMembers();
+				loadGroups();
+			})
+			.on('postgres_changes', { event: '*', schema: 'public', table: 'group_requests' }, payload => {
+				if (payload.new?.group_id === currentGroupId || payload.old?.group_id === currentGroupId) loadRequests();
+			})
 			.subscribe();
 	}
 
@@ -269,7 +405,6 @@
 		await loadAdminData();
 	}
 	async function loadAdminData() {
-		// 群组
 		const { data: gs } = await window.supabaseClient.from('groups').select('*').order('created_at');
 		$('adminGroupsList').innerHTML = (gs || []).map(g => `
 			<div class="admin-item">
@@ -285,7 +420,7 @@
 				await loadGroups();
 			});
 		});
-		// 用户
+
 		const { data: users } = await window.supabaseClient.from('profiles').select('*').order('created_at');
 		$('adminUsersList').innerHTML = (users || []).map(u => `
 			<div class="admin-item">
@@ -359,6 +494,13 @@
 		$('confirmCreateGroup').addEventListener('click', createGroup);
 		$('deleteGroupBtn').addEventListener('click', deleteGroup);
 
+		$('newGroupJoinMode').addEventListener('change', () => {
+			$('newGroupPassword').style.display = $('newGroupJoinMode').value === 'password' ? 'block' : 'none';
+		});
+
+		$('discoverGroupsBtn').addEventListener('click', openDiscover);
+		$('closeDiscoverModal').addEventListener('click', () => $('discoverModal').classList.remove('show'));
+
 		$('sendBtn').addEventListener('click', sendMessage);
 		$('messageInput').addEventListener('keydown', e => {
 			if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
@@ -367,11 +509,10 @@
 		$('adminBtn').addEventListener('click', openAdmin);
 		$('closeAdminModal').addEventListener('click', () => $('adminModal').classList.remove('show'));
 
-		$('createGroupModal').addEventListener('click', e => {
-			if (e.target === e.currentTarget) e.currentTarget.classList.remove('show');
-		});
-		$('adminModal').addEventListener('click', e => {
-			if (e.target === e.currentTarget) e.currentTarget.classList.remove('show');
+		['createGroupModal', 'discoverModal', 'adminModal'].forEach(id => {
+			$(id)?.addEventListener('click', e => {
+				if (e.target === e.currentTarget) e.currentTarget.classList.remove('show');
+			});
 		});
 	}
 

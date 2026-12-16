@@ -368,3 +368,11 @@ body.dark-theme .message-row.mine .message-bubble { color: #fff; }
 	.member-sidebar { display: none; }
 	.message-row { max-width: 85%; }
 }
+.group-item .join-tag { font-size:10px; padding:1px 5px; border-radius:4px; margin-left:auto; background:var(--surface-2); color:var(--text-muted); }
+.request-item { padding:8px 10px; font-size:12px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:4px; }
+.request-item .actions { display:flex; gap:6px; }
+.request-item button { font-size:11px; padding:3px 8px; border-radius:5px; border:1px solid var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.request-item button.approve { color:var(--success); border-color:var(--success); }
+.request-item button.reject { color:var(--danger); border-color:var(--danger); }
+.discover-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; background:var(--surface-2); border-radius:8px; font-size:13px; border:1px solid var(--border); margin-bottom:6px; }
+.discover-item input { padding:5px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px; width:110px; }
