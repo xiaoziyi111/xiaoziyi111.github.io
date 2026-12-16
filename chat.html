@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>聊天室 - xiaoziyi11</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="chat.css">
+</head>
+<body>
+<div class="chat-app" id="chatApp">
+
+	<!-- 左侧：群列表 -->
+	<aside class="group-sidebar">
+		<div class="sidebar-header">
+			<span><i class="fas fa-comments"></i> 群聊</span>
+			<button class="icon-btn" id="createGroupBtn" title="创建群"><i class="fas fa-plus"></i></button>
+		</div>
+		<div class="group-list" id="groupList">
+			<div class="empty-tip">加载中...</div>
+		</div>
+		<div class="sidebar-footer">
+			<div class="me-info">
+				<img id="meAvatarImg" class="avatar-sm" style="display:none;">
+				<div id="meAvatarFallback" class="avatar-fallback">?</div>
+				<span id="meNickname">未登录</span>
+			</div>
+			<button class="icon-btn" id="adminBtn" style="display:none;" title="管理后台"><i class="fas fa-shield-halved"></i></button>
+		</div>
+	</aside>
+
+	<!-- 中间：聊天区 -->
+	<main class="chat-main">
+		<div class="chat-header" id="chatHeader">
+			<div class="chat-title" id="chatTitle">请选择一个群</div>
+			<div class="chat-actions">
+				<button class="icon-btn" id="deleteGroupBtn" style="display:none;" title="删除本群"><i class="fas fa-trash"></i></button>
+			</div>
+		</div>
+		<div class="message-list" id="messageList">
+			<div class="empty-tip">选择左侧群组开始聊天</div>
+		</div>
+		<div class="chat-input-area" id="chatInputArea" style="display:none;">
+			<textarea id="messageInput" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+			<button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+		</div>
+		<div class="banned-tip" id="bannedTip" style="display:none;">
+			<i class="fas fa-ban"></i> 你已被封禁，无法发送消息
+		</div>
+	</main>
+
+	<!-- 右侧：群成员 / 管理面板 -->
+	<aside class="member-sidebar" id="memberSidebar">
+		<div class="sidebar-header">
+			<span><i class="fas fa-users"></i> 群成员</span>
+		</div>
+		<div class="member-list" id="memberList">
+			<div class="empty-tip">选择群后显示</div>
+		</div>
+	</aside>
+</div>
+
+<!-- 登录/注册 遮罩 -->
+<div class="auth-overlay" id="authOverlay">
+	<div class="auth-box">
+		<h2><i class="fas fa-comments"></i> 聊天室</h2>
+		<div class="auth-tabs">
+			<button class="auth-tab active" data-auth="login">登录</button>
+			<button class="auth-tab" data-auth="register">注册</button>
+		</div>
+		<form id="loginForm" class="auth-form">
+			<input type="email" id="loginEmail" placeholder="邮箱" required>
+			<input type="password" id="loginPassword" placeholder="密码" required>
+			<div class="auth-error" id="loginError"></div>
+			<button type="submit" class="primary-btn">登录</button>
+		</form>
+		<form id="registerForm" class="auth-form" style="display:none;">
+			<input type="email" id="registerEmail" placeholder="邮箱" required>
+			<input type="password" id="registerPassword" placeholder="密码（至少6位）" required>
+			<input type="text" id="registerNickname" placeholder="昵称" required maxlength="20">
+			<input type="url" id="registerAvatar" placeholder="头像链接（可选）">
+			<div class="auth-error" id="registerError"></div>
+			<button type="submit" class="primary-btn">注册</button>
+		</form>
+	</div>
+</div>
+
+<!-- 创建群模态框 -->
+<div class="modal" id="createGroupModal">
+	<div class="modal-content">
+		<button class="close-btn" id="closeCreateGroupModal">×</button>
+		<h3>创建群组</h3>
+		<p style="color:var(--text-muted); font-size:13px;">每人只能创建一个群</p>
+		<input type="text" id="newGroupName" placeholder="群名称" maxlength="30">
+		<div class="auth-error" id="createGroupError"></div>
+		<button class="primary-btn" id="confirmCreateGroup">创建</button>
+	</div>
+</div>
+
+<!-- 管理后台模态框 -->
+<div class="modal" id="adminModal">
+	<div class="modal-content admin-content">
+		<button class="close-btn" id="closeAdminModal">×</button>
+		<h3><i class="fas fa-shield-halved"></i> 管理后台</h3>
+		<div class="admin-section">
+			<h4>所有群组</h4>
+			<div id="adminGroupsList" class="admin-list"></div>
+		</div>
+		<div class="admin-section">
+			<h4>用户管理</h4>
+			<div id="adminUsersList" class="admin-list"></div>
+		</div>
+	</div>
+</div>
+
+<script src="supabase-config.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>
