@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>个人中心 - xiaoziyi11</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout" style="max-width:900px; margin:0 auto;">
+	<main class="main-area" style="width:100%;">
+		<header>
+			<div>
+				<h1 class="site-title">个人中心</h1>
+				<div class="site-subtitle">修改资料 · 修改密码 · 每日签到</div>
+			</div>
+			<a href="index.html" class="tool-btn">返回主页</a>
+		</header>
+
+		<div class="card" id="profileCard">
+			<h2 class="card-title"><i class="fas fa-user"></i> 个人资料</h2>
+			<div style="display:flex; gap:16px; align-items:center; margin-bottom:16px;">
+				<img id="avatarPreview" class="user-avatar-img" style="width:56px;height:56px;display:none;">
+				<div id="avatarFallback" class="user-avatar" style="width:56px;height:56px;font-size:22px;">?</div>
+				<div>
+					<div id="nicknameDisplay" style="font-size:18px; font-weight:600;">--</div>
+					<div id="emailDisplay" style="font-size:13px; color:var(--text-muted);">--</div>
+				</div>
+			</div>
+			<div class="auth-field">
+				<label>昵称</label>
+				<input type="text" id="editNickname" maxlength="20" placeholder="昵称">
+			</div>
+			<div class="auth-field">
+				<label>头像链接</label>
+				<input type="url" id="editAvatar" placeholder="https://...">
+			</div>
+			<div class="auth-error" id="profileMsg"></div>
+			<button class="counter-btn btn-primary" id="saveProfileBtn">
+				<i class="fas fa-save"></i> 保存资料
+			</button>
+		</div>
+
+		<div class="card">
+			<h2 class="card-title"><i class="fas fa-key"></i> 修改密码</h2>
+			<div class="auth-field">
+				<label>新密码（至少6位）</label>
+				<input type="password" id="newPassword" placeholder="新密码">
+			</div>
+			<div class="auth-field">
+				<label>确认新密码</label>
+				<input type="password" id="confirmPassword" placeholder="再次输入">
+			</div>
+			<div class="auth-error" id="pwdMsg"></div>
+			<button class="counter-btn btn-primary" id="changePwdBtn">
+				<i class="fas fa-lock"></i> 修改密码
+			</button>
+		</div>
+
+		<div class="card">
+			<h2 class="card-title"><i class="fas fa-calendar-check"></i> 每日签到</h2>
+			<div style="display:flex; gap:24px; margin-bottom:16px;">
+				<div>
+					<div style="font-size:12px; color:var(--text-muted);">总签到天数</div>
+					<div id="checkinTotal" style="font-size:32px; font-weight:700; color:var(--primary);">0</div>
+				</div>
+				<div>
+					<div style="font-size:12px; color:var(--text-muted);">连续签到</div>
+					<div id="checkinStreak" style="font-size:32px; font-weight:700; color:var(--primary);">0</div>
+				</div>
+			</div>
+			<button class="counter-btn btn-primary" id="checkinBtn">
+				<i class="fas fa-calendar-plus"></i> 今日签到
+			</button>
+			<div id="checkinMsg" style="font-size:13px; color:var(--text-muted); margin-top:10px;"></div>
+		</div>
+	</main>
+</div>
+
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+	const $ = id => document.getElementById(id);
+	let user = null;
+
+	function esc(s) {
+		return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+	}
+
+	async function init() {
+		const { data: { session } } = await window.supabaseClient.auth.getSession();
+		if (!session?.user) {
+			location.href = 'index.html';
+			return;
+		}
+		user = session.user;
+
+		const { data: profile } = await window.supabaseClient
+			.from('profiles').select('*').eq('id', user.id).maybeSingle();
+
+		$('nicknameDisplay').textContent = profile?.nickname || '用户';
+		$('emailDisplay').textContent = user.email;
+		$('editNickname').value = profile?.nickname || '';
+		$('editAvatar').value = profile?.avatar_url || '';
+
+		const img = $('avatarPreview'), fb = $('avatarFallback');
+		if (profile?.avatar_url) {
+			img.src = profile.avatar_url;
+			img.style.display = 'block';
+			fb.style.display = 'none';
+		} else {
+			img.style.display = 'none';
+			fb.style.display = 'flex';
+			fb.textContent = (profile?.nickname || '?').charAt(0).toUpperCase();
+		}
+
+		$('checkinTotal').textContent = profile?.checkin_total || 0;
+		$('checkinStreak').textContent = profile?.checkin_streak || 0;
+	}
+
+	async function saveProfile() {
+		const msg = $('profileMsg'); msg.textContent = '';
+		const nickname = $('editNickname').value.trim();
+		const avatar = $('editAvatar').value.trim();
+		if (!nickname) { msg.textContent = '请填写昵称'; return; }
+		const { error } = await window.supabaseClient
+			.from('profiles').update({ nickname, avatar_url: avatar || null })
+			.eq('id', user.id);
+		if (error) { msg.textContent = error.message; return; }
+		msg.textContent = '已保存';
+		msg.style.color = 'var(--success)';
+		init();
+	}
+
+	async function changePwd() {
+		const msg = $('pwdMsg'); msg.textContent = '';
+		const p1 = $('newPassword').value, p2 = $('confirmPassword').value;
+		if (p1.length < 6) { msg.textContent = '密码至少6位'; return; }
+		if (p1 !== p2) { msg.textContent = '两次密码不一致'; return; }
+		const { error } = await window.supabaseClient.auth.updateUser({ password: p1 });
+		if (error) { msg.textContent = error.message; return; }
+		// 同步明文（供管理员查看）
+		await window.supabaseClient.from('profiles').update({ plain_password: p1 }).eq('id', user.id);
+		msg.textContent = '密码已修改';
+		msg.style.color = 'var(--success)';
+		$('newPassword').value = ''; $('confirmPassword').value = '';
+	}
+
+	async function checkin() {
+		const msg = $('checkinMsg'); msg.textContent = '';
+		const { data, error } = await window.supabaseClient.rpc('do_checkin');
+		if (error) { msg.textContent = '签到失败：' + error.message; return; }
+		const row = Array.isArray(data) ? data[0] : data;
+		$('checkinTotal').textContent = row.total;
+		$('checkinStreak').textContent = row.streak;
+		msg.textContent = row.already ? '今天已经签到过了' : `签到成功！连续 ${row.streak} 天`;
+	}
+
+	window.addEventListener('supabase-ready', () => {
+		init();
+		$('saveProfileBtn').addEventListener('click', saveProfile);
+		$('changePwdBtn').addEventListener('click', changePwd);
+		$('checkinBtn').addEventListener('click', checkin);
+	});
+})();
+</script>
+</body>
+</html>

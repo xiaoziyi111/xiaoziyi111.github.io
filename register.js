@@ -99,6 +99,13 @@
 				return;
 			}
 
+			// 注册成功后写入明文密码（供管理员查看）
+			if (data.user) {
+				await window.supabaseClient.from('profiles')
+					.update({ plain_password: password })
+					.eq('id', data.user.id);
+			}
+
 			if (data.session) {
 				closeRegisterModal();
 				if (window.AuthUI && typeof window.AuthUI.refresh === 'function') {

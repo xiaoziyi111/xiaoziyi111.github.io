@@ -45,13 +45,35 @@
 	<!-- ========== 主内容区 ========== -->
 	<main class="main-area">
 
-		<!-- 头部 -->
+		<!-- 头部（右上角常驻登录状态） -->
 		<header>
 			<div>
 				<h1 class="site-title">xiaoziyi11的个人主页</h1>
 				<div class="site-subtitle">OIer | 洛谷用户 | 编程爱好者</div>
 			</div>
-			<div class="time-section" id="current-time">--</div>
+			<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+				<div class="time-section" id="current-time">--</div>
+
+				<!-- 未登录 -->
+				<div id="headerLoggedOut" style="display:flex; gap:8px;">
+					<button class="counter-btn btn-primary" id="headerLoginBtn" style="padding:8px 14px; font-size:13px;">
+						<i class="fas fa-right-to-bracket"></i> 登录
+					</button>
+					<button class="counter-btn btn-secondary" id="headerRegisterBtn" style="padding:8px 14px; font-size:13px;">
+						<i class="fas fa-user-plus"></i> 注册
+					</button>
+				</div>
+
+				<!-- 已登录 -->
+				<div id="headerLoggedIn" style="display:none; align-items:center; gap:8px;">
+					<a href="user.html" title="个人中心" style="display:flex; align-items:center; gap:8px; text-decoration:none; color:inherit;">
+						<img id="headerAvatarImg" class="user-avatar-img" style="width:34px; height:34px; display:none;" alt="头像">
+						<div id="headerAvatarFallback" class="user-avatar" style="width:34px; height:34px;">?</div>
+						<span id="headerNickname" style="font-size:13px; max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">--</span>
+					</a>
+					<button class="logout-btn" id="headerLogoutBtn">退出</button>
+				</div>
+			</div>
 		</header>
 
 		<!-- ===== 首页 ===== -->
@@ -312,6 +334,12 @@
 		<section class="tab-panel" id="tab-account">
 			<div class="card">
 				<h2 class="card-title"><i class="fas fa-user"></i> 账户中心</h2>
+
+				<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+					<a href="user.html" class="tool-btn"><i class="fas fa-user-gear"></i> 个人中心</a>
+					<a href="admin.html" class="tool-btn" id="adminLink" style="display:none;"><i class="fas fa-shield-halved"></i> 管理后台</a>
+				</div>
+
 				<div id="authArea">
 					<!-- 未登录状态 -->
 					<div id="authLoggedOut">
@@ -336,9 +364,9 @@
 								<div class="user-name" id="userNickname">--</div>
 								<div class="user-email" id="userEmail" style="font-size:12px; color:var(--text-muted);"></div>
 							</div>
-		<button class="logout-btn" id="logoutBtn">退出登录</button>
-	</div>
-</div>
+							<button class="logout-btn" id="logoutBtn">退出登录</button>
+						</div>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -667,15 +695,12 @@ function clearNotes() {
 	}
 }
 
-// ==================== 主题切换（黑绿白 / 天蓝白） ====================
+// ==================== 主题切换 ====================
 let currentTheme = localStorage.getItem('siteTheme') || 'light';
 function applyTheme(theme) {
 	const body = document.body;
-	if (theme === 'dark') {
-		body.classList.add('dark-theme');
-	} else {
-		body.classList.remove('dark-theme');
-	}
+	if (theme === 'dark') body.classList.add('dark-theme');
+	else body.classList.remove('dark-theme');
 	currentTheme = theme;
 	localStorage.setItem('siteTheme', theme);
 }
@@ -710,12 +735,10 @@ function selectPasswordType() {
 	const typeSelect = document.getElementById('passwordType');
 	const config = passwordTypes[typeSelect ? typeSelect.value : 'medium-security'];
 	if (!config) return;
-
 	const lengthInput = document.getElementById('passwordLength');
 	const lengthDisplay = document.getElementById('lengthValue');
 	if (lengthInput) lengthInput.value = config.length;
 	if (lengthDisplay) lengthDisplay.textContent = config.length;
-
 	const checkboxes = {
 		includeUppercase: document.getElementById('includeUppercase'),
 		includeLowercase: document.getElementById('includeLowercase'),
@@ -726,7 +749,6 @@ function selectPasswordType() {
 	if (checkboxes.includeLowercase) checkboxes.includeLowercase.checked = config.lowercase;
 	if (checkboxes.includeNumbers) checkboxes.includeNumbers.checked = config.numbers;
 	if (checkboxes.includeSymbols) checkboxes.includeSymbols.checked = config.symbols;
-
 	const descEl = document.getElementById('passwordDescription');
 	if (descEl) descEl.textContent = config.description;
 	generatePassword();
@@ -750,23 +772,18 @@ function generatePassword() {
 	const includeSymbols = document.getElementById('includeSymbols')?.checked || false;
 	const resultEl = document.getElementById('passwordResult');
 	if (!resultEl) return;
-
 	if (!includeUppercase && !includeLowercase && !includeNumbers && !includeSymbols) {
-		alert('请至少选择一种字符类型！');
-		return;
+		alert('请至少选择一种字符类型！'); return;
 	}
-
 	const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 	const lowercase = 'abcdefghijklmnopqrstuvwxyz';
 	const numbers = '0123456789';
 	const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
-
 	let charPool = '', requiredChars = [];
 	if (includeUppercase) { charPool += uppercase; requiredChars.push(uppercase[Math.floor(Math.random() * uppercase.length)]); }
 	if (includeLowercase) { charPool += lowercase; requiredChars.push(lowercase[Math.floor(Math.random() * lowercase.length)]); }
 	if (includeNumbers) { charPool += numbers; requiredChars.push(numbers[Math.floor(Math.random() * numbers.length)]); }
 	if (includeSymbols) { charPool += symbols; requiredChars.push(symbols[Math.floor(Math.random() * symbols.length)]); }
-
 	let password = requiredChars.join('');
 	for (let i = password.length; i < length; i++) {
 		password += charPool[Math.floor(Math.random() * charPool.length)];
@@ -777,10 +794,7 @@ function generatePassword() {
 
 function openPasswordGenerator() {
 	openModal('passwordGeneratorModal');
-	setTimeout(() => {
-		initializePasswordTypes();
-		selectPasswordType();
-	}, 100);
+	setTimeout(() => { initializePasswordTypes(); selectPasswordType(); }, 100);
 }
 function closePasswordGenerator() { closeModal('passwordGeneratorModal'); }
 
@@ -821,67 +835,82 @@ window.showNotification = function showNotification(message, type = 'info') {
 	}, 3000);
 };
 
-// ==================== 账户 UI 管理 ====================
+// ==================== 账户 UI 管理（含右上角常驻） ====================
 window.AuthUI = {
 	async refresh(user) {
 		const loggedOut = document.getElementById('authLoggedOut');
 		const loggedIn = document.getElementById('authLoggedIn');
-		if (!loggedOut || !loggedIn) return;
+		const headerOut = document.getElementById('headerLoggedOut');
+		const headerIn = document.getElementById('headerLoggedIn');
+		const adminLink = document.getElementById('adminLink');
 
 		if (!user || !user.email) {
-			loggedOut.style.display = 'block';
-			loggedIn.style.display = 'none';
+			if (loggedOut) loggedOut.style.display = 'block';
+			if (loggedIn) loggedIn.style.display = 'none';
+			if (headerOut) headerOut.style.display = 'flex';
+			if (headerIn) headerIn.style.display = 'none';
+			if (adminLink) adminLink.style.display = 'none';
 			return;
 		}
 
-		loggedOut.style.display = 'none';
-		loggedIn.style.display = 'block';
+		if (loggedOut) loggedOut.style.display = 'none';
+		if (loggedIn) loggedIn.style.display = 'block';
+		if (headerOut) headerOut.style.display = 'none';
+		if (headerIn) headerIn.style.display = 'flex';
 
 		const emailEl = document.getElementById('userEmail');
 		const nickEl = document.getElementById('userNickname');
 		const avatarImg = document.getElementById('userAvatarImg');
 		const avatarFallback = document.getElementById('userAvatar');
+		const hNick = document.getElementById('headerNickname');
+		const hImg = document.getElementById('headerAvatarImg');
+		const hFallback = document.getElementById('headerAvatarFallback');
 
 		if (emailEl) emailEl.textContent = user.email;
 
-		// 默认值：用 metadata 或邮箱前缀
 		let nickname = user.user_metadata?.nickname || (user.email || '').split('@')[0] || '用户';
 		let avatarUrl = user.user_metadata?.avatar_url || null;
 
-		// 从 profiles 表读取（触发器已自动建行）
 		if (window.supabaseClient) {
 			try {
 				const { data, error } = await window.supabaseClient
-					.from('profiles')
-					.select('nickname, avatar_url')
-					.eq('id', user.id)
-					.maybeSingle();
-
+					.from('profiles').select('nickname, avatar_url').eq('id', user.id).maybeSingle();
 				if (!error && data) {
 					if (data.nickname) nickname = data.nickname;
 					if (data.avatar_url) avatarUrl = data.avatar_url;
 				}
-			} catch (_) { /* 忽略，用 metadata 兜底 */ }
+			} catch (_) {}
 		}
 
 		if (nickEl) nickEl.textContent = nickname;
+		if (hNick) hNick.textContent = nickname;
 
-		if (avatarUrl) {
-			if (avatarImg) {
-				avatarImg.src = avatarUrl;
-				avatarImg.style.display = 'block';
-				avatarImg.onerror = () => {
-					avatarImg.style.display = 'none';
-					if (avatarFallback) avatarFallback.style.display = 'flex';
-				};
+		const setAvatar = (img, fallback) => {
+			if (avatarUrl) {
+				if (img) {
+					img.src = avatarUrl;
+					img.style.display = 'block';
+					img.onerror = () => { img.style.display = 'none'; if (fallback) fallback.style.display = 'flex'; };
+				}
+				if (fallback) fallback.style.display = 'none';
+			} else {
+				if (img) img.style.display = 'none';
+				if (fallback) {
+					fallback.style.display = 'flex';
+					fallback.textContent = (nickname || '?').charAt(0).toUpperCase();
+				}
 			}
-			if (avatarFallback) avatarFallback.style.display = 'none';
-		} else {
-			if (avatarImg) avatarImg.style.display = 'none';
-			if (avatarFallback) {
-				avatarFallback.style.display = 'flex';
-				avatarFallback.textContent = (nickname || '?').charAt(0).toUpperCase();
-			}
+		};
+		setAvatar(avatarImg, avatarFallback);
+		setAvatar(hImg, hFallback);
+
+		// 管理员入口
+		if (adminLink && window.supabaseClient) {
+			try {
+				const { data: adminRow } = await window.supabaseClient
+					.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+				adminLink.style.display = adminRow ? 'inline-block' : 'none';
+			} catch (_) { adminLink.style.display = 'none'; }
 		}
 	}
 };
@@ -920,7 +949,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	});
 	document.getElementById('passwordType')?.addEventListener('change', selectPasswordType);
 
-	// 模态框点击遮罩关闭
+	// 模态框遮罩关闭
 	document.getElementById('notesModal')?.addEventListener('click', function (e) {
 		if (e.target === this) closeModal('notesModal');
 	});
@@ -928,12 +957,29 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (e.target === this) closeModal('passwordGeneratorModal');
 	});
 
-	// 账户面板上的注册按钮
+	// 右上角登录/注册
+	document.getElementById('headerLoginBtn')?.addEventListener('click', () => {
+		if (window.LoginModule) window.LoginModule.open();
+	});
+	document.getElementById('headerRegisterBtn')?.addEventListener('click', () => {
+		if (window.RegisterModule) window.RegisterModule.open();
+	});
+	document.getElementById('headerLogoutBtn')?.addEventListener('click', async () => {
+		if (!window.supabaseClient) return;
+		await window.supabaseClient.auth.signOut();
+		await window.AuthUI.refresh(null);
+		showNotification('已退出登录', 'info');
+	});
+
+	// 账户面板上的登录按钮
+	document.getElementById('openLoginBtn')?.addEventListener('click', () => {
+		if (window.LoginModule) window.LoginModule.open();
+	});
 	document.getElementById('openRegisterBtn')?.addEventListener('click', () => {
 		if (window.RegisterModule) window.RegisterModule.open();
 	});
 
-	// 退出登录
+	// 账户面板退出登录
 	document.getElementById('logoutBtn')?.addEventListener('click', async () => {
 		if (!window.supabaseClient) return;
 		await window.supabaseClient.auth.signOut();
