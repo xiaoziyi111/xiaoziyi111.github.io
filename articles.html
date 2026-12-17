@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>文章专栏 - xiaoziyi11</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ===== 洛谷风 ===== */
+.lg-body { background: #f5f5f5; }
+.lg-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 4px; }
+.lg-title { color: #2c3e50; font-weight: 600; }
+.lg-green { color: #5cb85c; }
+.lg-blue { color: #337ab7; }
+.lg-tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:3px; background:#eef6ff; color:#337ab7; margin-right:6px; }
+.lg-pin { background:#5cb85c; color:#fff; }
+.lg-meta { font-size:12px; color:#999; }
+.lg-item { padding:14px 16px; border-bottom:1px solid #eee; transition:background .2s; }
+.lg-item:hover { background:#f9fcff; }
+.lg-search { width:100%; padding:8px 12px; border:1px solid #d0d0d0; border-radius:4px; font-size:14px; }
+.lg-search:focus { border-color:#5cb85c; outline:none; box-shadow:0 0 0 2px rgba(92,184,92,.15); }
+.lg-select { padding:8px 12px; border:1px solid #d0d0d0; border-radius:4px; font-size:14px; background:#fff; }
+.lg-btn { background:#5cb85c; color:#fff; border:none; padding:6px 14px; border-radius:3px; font-size:13px; cursor:pointer; text-decoration:none; display:inline-block; }
+.lg-btn:hover { background:#4cae4c; }
+.lg-btn-blue { background:#337ab7; }
+.lg-btn-blue:hover { background:#286090; }
+.lg-btn-red { background:#d9534f; }
+.lg-btn-red:hover { background:#c9302c; }
+.lg-btn-gray { background:#999; }
+body.dark-theme .lg-card { background:#1c1c1e; border-color:#333; }
+body.dark-theme .lg-item { border-color:#333; }
+body.dark-theme .lg-item:hover { background:#222; }
+body.dark-theme .lg-title { color:#e6e6e6; }
+body.dark-theme .lg-search, body.dark-theme .lg-select { background:#2c2c2e; color:#e6e6e6; border-color:#444; }
+body.dark-theme .lg-tag { background:#263445; color:#6ab0f7; }
+</style>
+</head>
+<body class="lg-body">
+<div class="layout" style="max-width:1000px; margin:0 auto;">
+	<main class="main-area" style="width:100%;">
+		<header style="background:#fff; border:1px solid #e0e0e0; border-radius:4px;">
+			<div>
+				<h1 class="site-title" style="color:#2c3e50;">文章专栏</h1>
+				<div class="site-subtitle" style="color:#999;">洛谷风 · Markdown 自动转换 · 评论点赞</div>
+			</div>
+			<div style="display:flex; gap:10px;">
+				<a href="index.html" class="lg-btn lg-btn-gray">返回主页</a>
+				<a href="article-edit.html" class="lg-btn" id="newArticleBtn"><i class="fas fa-pen"></i> 写文章</a>
+			</div>
+		</header>
+
+		<div class="lg-card" style="padding:16px; margin-top:16px;">
+			<div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+				<input type="text" id="searchInput" class="lg-search" placeholder="搜索标题或标签..." style="flex:1; min-width:180px;">
+				<select id="sortSelect" class="lg-select">
+					<option value="new">最新发布</option>
+					<option value="views">最多浏览</option>
+					<option value="likes">最多点赞</option>
+				</select>
+			</div>
+			<div id="articleList">
+				<div class="empty-tip" style="padding:30px; text-align:center; color:#999;">加载中...</div>
+			</div>
+		</div>
+	</main>
+</div>
+
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+	const $ = id => document.getElementById(id);
+	let currentUser = null, isAdmin = false;
+	let allArticles = [];
+
+	function esc(s) {
+		return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+	}
+	function dateStr(ts) {
+		const d = new Date(ts);
+		const p = n => n < 10 ? '0' + n : n;
+		return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+	}
+
+	async function init() {
+		const { data: { session } } = await window.supabaseClient.auth.getSession();
+		currentUser = session?.user || null;
+		if (currentUser) {
+			const { data: adminRow } = await window.supabaseClient
+				.from('admins').select('user_id').eq('user_id', currentUser.id).maybeSingle();
+			isAdmin = !!adminRow;
+		}
+		if (!currentUser) $('newArticleBtn').style.display = 'none';
+		await loadArticles();
+	}
+
+	async function loadArticles() {
+		const { data, error } = await window.supabaseClient
+			.from('articles')
+			.select('*, profiles:author_id(nickname, avatar_url)')
+			.eq('is_deleted', false)
+			.order('is_pinned', { ascending: false })
+			.order('created_at', { ascending: false });
+		if (error) { $('articleList').innerHTML = `<div class="empty-tip">加载失败：${esc(error.message)}</div>`; return; }
+
+		const { data: likes } = await window.supabaseClient
+			.from('article_likes').select('article_id');
+		const likeMap = {};
+		(likes || []).forEach(l => likeMap[l.article_id] = (likeMap[l.article_id] || 0) + 1);
+
+		allArticles = (data || []).map(a => ({ ...a, likeCount: likeMap[a.id] || 0 }));
+		render();
+	}
+
+	function render() {
+		const kw = ($('searchInput').value || '').trim().toLowerCase();
+		const sort = $('sortSelect').value;
+		let list = allArticles.filter(a => {
+			if (!kw) return true;
+			return a.title.toLowerCase().includes(kw) ||
+				(a.tags || []).some(t => t.toLowerCase().includes(kw));
+		});
+		if (sort === 'views') list.sort((a,b) => b.views - a.views);
+		else if (sort === 'likes') list.sort((a,b) => b.likeCount - a.likeCount);
+
+		const el = $('articleList');
+		if (!list.length) { el.innerHTML = '<div class="empty-tip" style="padding:30px; text-align:center; color:#999;">暂无文章</div>'; return; }
+
+		el.innerHTML = list.map(a => `
+			<div class="lg-item">
+				<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+					${a.is_pinned ? '<span class="lg-tag lg-pin">置顶</span>' : ''}
+					<a href="article.html?id=${a.id}" class="lg-title" style="font-size:16px; text-decoration:none; flex:1;">${esc(a.title)}</a>
+				</div>
+				<div class="lg-meta" style="margin-bottom:6px;">
+					<i class="fas fa-user"></i> ${esc(a.profiles?.nickname || '用户')}
+					&nbsp;·&nbsp;<i class="far fa-clock"></i> ${dateStr(a.created_at)}
+					&nbsp;·&nbsp;<i class="far fa-eye"></i> ${a.views}
+					&nbsp;·&nbsp;<i class="far fa-heart"></i> ${a.likeCount}
+				</div>
+				${a.summary ? `<div style="font-size:13px; color:#666; margin-bottom:8px;">${esc(a.summary)}</div>` : ''}
+				<div style="display:flex; flex-wrap:wrap; gap:4px;">
+					${(a.tags || []).map(t => `<span class="lg-tag">${esc(t)}</span>`).join('')}
+				</div>
+				${(currentUser && (currentUser.id === a.author_id || isAdmin)) ? `
+					<div style="display:flex; gap:6px; margin-top:8px;">
+						<a href="article-edit.html?id=${a.id}" class="lg-btn lg-btn-blue" style="padding:4px 10px; font-size:12px;">编辑</a>
+						<button class="lg-btn lg-btn-red" data-del="${a.id}" style="padding:4px 10px; font-size:12px;">删除</button>
+					</div>` : ''}
+			</div>
+		`).join('');
+
+		el.querySelectorAll('[data-del]').forEach(b => {
+			b.addEventListener('click', async () => {
+				if (!confirm('确定删除这篇文章？')) return;
+				await window.supabaseClient.from('articles').update({ is_deleted: true }).eq('id', Number(b.dataset.del));
+				await loadArticles();
+			});
+		});
+	}
+
+	window.addEventListener('supabase-ready', () => {
+		init();
+		$('searchInput').addEventListener('input', render);
+		$('sortSelect').addEventListener('change', render);
+	});
+})();
+</script>
+</body>
+</html>
