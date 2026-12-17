@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>写文章 - xiaoziyi11</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout" style="max-width:1100px; margin:0 auto;">
+	<main class="main-area" style="width:100%;">
+		<header>
+			<div>
+				<h1 class="site-title" id="pageTitle">写文章</h1>
+				<div class="site-subtitle">支持 Markdown · 实时预览</div>
+			</div>
+			<a href="articles.html" class="tool-btn">返回列表</a>
+		</header>
+
+		<div class="card">
+			<div class="auth-field">
+				<label>标题</label>
+				<input type="text" id="titleInput" maxlength="100" placeholder="文章标题">
+			</div>
+			<div class="auth-field">
+				<label>摘要（可选，列表展示）</label>
+				<input type="text" id="summaryInput" maxlength="200" placeholder="一句话摘要">
+			</div>
+			<div class="auth-field">
+				<label>标签（逗号分隔，如 OI,题解）</label>
+				<input type="text" id="tagsInput" placeholder="OI,题解">
+			</div>
+			<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px;">
+				<div>
+					<label style="font-size:13px; color:var(--text-muted);">Markdown</label>
+					<textarea id="contentInput" placeholder="# 标题&#10;&#10;正文..." style="width:100%; height:420px; padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-family:monospace; font-size:13px;"></textarea>
+				</div>
+				<div>
+					<label style="font-size:13px; color:var(--text-muted);">预览</label>
+					<div id="preview" style="height:420px; overflow-y:auto; padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); line-height:1.7; font-size:14px;"></div>
+				</div>
+			</div>
+			<div class="auth-error" id="errMsg"></div>
+			<div style="display:flex; gap:10px; margin-top:16px;">
+				<button class="counter-btn btn-primary" id="saveBtn"><i class="fas fa-save"></i> 保存</button>
+				<button class="counter-btn btn-secondary" id="cancelBtn">取消</button>
+			</div>
+		</div>
+	</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+	const $ = id => document.getElementById(id);
+	const params = new URLSearchParams(location.search);
+	const editId = Number(params.get('id')) || null;
+	let currentUser = null;
+
+	async function init() {
+		const { data: { session } } = await window.supabaseClient.auth.getSession();
+		if (!session?.user) { location.href = 'index.html'; return; }
+		currentUser = session.user;
+
+		if (editId) {
+			$('pageTitle').textContent = '编辑文章';
+			const { data } = await window.supabaseClient.from('articles').select('*').eq('id', editId).maybeSingle();
+			if (!data) { alert('文章不存在'); location.href = 'articles.html'; return; }
+			if (data.author_id !== currentUser.id) {
+				const { data: adminRow } = await window.supabaseClient
+					.from('admins').select('user_id').eq('user_id', currentUser.id).maybeSingle();
+				if (!adminRow) { alert('无权编辑'); location.href = 'articles.html'; return; }
+			}
+			$('titleInput').value = data.title;
+			$('summaryInput').value = data.summary || '';
+			$('tagsInput').value = (data.tags || []).join(',');
+			$('contentInput').value = data.content || '';
+			updatePreview();
+		}
+	}
+
+	function updatePreview() {
+		const md = $('contentInput').value;
+		$('preview').innerHTML = window.marked ? marked.parse(md || '') : md;
+	}
+
+	async function save() {
+		const err = $('errMsg'); err.textContent = '';
+		const title = $('titleInput').value.trim();
+		const content = $('contentInput').value;
+		const summary = $('summaryInput').value.trim();
+		const tags = $('tagsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+		if (!title) { err.textContent = '请填写标题'; return; }
+		if (!content.trim()) { err.textContent = '请填写内容'; return; }
+
+		if (editId) {
+			const { error } = await window.supabaseClient.from('articles')
+				.update({ title, content, summary, tags, updated_at: new Date().toISOString() })
+				.eq('id', editId);
+			if (error) { err.textContent = error.message; return; }
+			location.href = 'article.html?id=' + editId;
+		} else {
+			const { data, error } = await window.supabaseClient.from('articles')
+				.insert({ author_id: currentUser.id, title, content, summary, tags })
+				.select().single();
+			if (error) { err.textContent = error.message; return; }
+			location.href = 'article.html?id=' + data.id;
+		}
+	}
+
+	window.addEventListener('supabase-ready', () => {
+		init();
+		$('contentInput').addEventListener('input', updatePreview);
+		$('saveBtn').addEventListener('click', save);
+		$('cancelBtn').addEventListener('click', () => location.href = 'articles.html');
+	});
+})();
+</script>
+</body>
+</html>

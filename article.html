@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>文章详情 - xiaoziyi11</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout" style="max-width:900px; margin:0 auto;">
+	<main class="main-area" style="width:100%;">
+		<header>
+			<div>
+				<h1 class="site-title" id="title">加载中...</h1>
+				<div class="site-subtitle" id="meta">--</div>
+			</div>
+			<a href="articles.html" class="tool-btn">返回列表</a>
+		</header>
+
+		<div class="card">
+			<div id="content" style="line-height:1.8; font-size:15px;">加载中...</div>
+			<div style="display:flex; gap:10px; margin-top:20px; align-items:center;">
+				<button class="counter-btn btn-primary" id="likeBtn"><i class="fas fa-heart"></i> 点赞 <span id="likeCount">0</span></button>
+			</div>
+		</div>
+
+		<div class="card">
+			<h2 class="card-title"><i class="fas fa-comments"></i> 评论</h2>
+			<div id="commentList"><div class="empty-tip">加载中...</div></div>
+			<div id="commentFormWrap" style="margin-top:16px; display:none;">
+				<textarea id="commentInput" placeholder="写评论..." style="width:100%; height:80px; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);"></textarea>
+				<button class="counter-btn btn-primary" id="sendCommentBtn" style="margin-top:8px;">发表评论</button>
+			</div>
+			<div id="loginTip" style="color:var(--text-muted); font-size:13px;">登录后可评论</div>
+		</div>
+	</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+	const $ = id => document.getElementById(id);
+	const params = new URLSearchParams(location.search);
+	const aid = Number(params.get('id'));
+	let currentUser = null, isAdmin = false, liked = false;
+
+	function esc(s) {
+		return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+	}
+	function dateStr(ts) {
+		const d = new Date(ts);
+		const p = n => n < 10 ? '0' + n : n;
+		return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+	}
+
+	async function init() {
+		if (!aid) { $('content').textContent = '缺少文章 ID'; return; }
+		const { data: { session } } = await window.supabaseClient.auth.getSession();
+		currentUser = session?.user || null;
+		if (currentUser) {
+			const { data: adminRow } = await window.supabaseClient
+				.from('admins').select('user_id').eq('user_id', currentUser.id).maybeSingle();
+			isAdmin = !!adminRow;
+			$('commentFormWrap').style.display = 'block';
+			$('loginTip').style.display = 'none';
+		}
+		await loadArticle();
+		await loadComments();
+		await loadLikeState();
+	}
+
+	async function loadArticle() {
+		const { data, error } = await window.supabaseClient
+			.from('articles')
+			.select('*, profiles:author_id(nickname, avatar_url)')
+			.eq('id', aid).maybeSingle();
+		if (error || !data) { $('content').textContent = '文章不存在或已删除'; return; }
+
+		document.title = data.title + ' - xiaoziyi11';
+		$('title').textContent = data.title;
+		$('meta').textContent = `${data.profiles?.nickname || '用户'} · ${dateStr(data.created_at)} · 👁 ${data.views}`;
+		$('content').innerHTML = window.marked ? marked.parse(data.content || '') : esc(data.content);
+
+		// 浏览量自增
+		window.supabaseClient.rpc('increment_article_view', { aid }).catch(() => {});
+	}
+
+	async function loadLikeState() {
+		const { data: likes } = await window.supabaseClient
+			.from('article_likes').select('user_id').eq('article_id', aid);
+		$('likeCount').textContent = (likes || []).length;
+		liked = currentUser && (likes || []).some(l => l.user_id === currentUser.id);
+		$('likeBtn').classList.toggle('btn-primary', !liked);
+		$('likeBtn').classList.toggle('btn-secondary', liked);
+	}
+
+	async function toggleLike() {
+		if (!currentUser) { alert('请先登录'); return; }
+		if (liked) {
+			await window.supabaseClient.from('article_likes').delete()
+				.eq('article_id', aid).eq('user_id', currentUser.id);
+		} else {
+			await window.supabaseClient.from('article_likes').insert({ article_id: aid, user_id: currentUser.id });
+		}
+		await loadLikeState();
+	}
+
+	async function loadComments() {
+		const { data } = await window.supabaseClient
+			.from('article_comments')
+			.select('*, profiles:user_id(nickname)')
+			.eq('article_id', aid)
+			.order('created_at', { ascending: true });
+		const el = $('commentList');
+		if (!data?.length) { el.innerHTML = '<div class="empty-tip">暂无评论</div>'; return; }
+		el.innerHTML = data.map(c => `
+			<div class="history-item" style="padding:10px 0;">
+				<div style="font-size:12px; color:var(--text-muted);">
+					${esc(c.profiles?.nickname || '用户')} · ${dateStr(c.created_at)}
+					${(currentUser && (currentUser.id === c.user_id || isAdmin)) ? `<button data-del-c="${c.id}" style="background:none; border:none; color:var(--danger); font-size:11px; cursor:pointer; margin-left:6px;">删除</button>` : ''}
+				</div>
+				<div style="font-size:14px; white-space:pre-wrap;">${esc(c.content)}</div>
+			</div>
+		`).join('');
+		el.querySelectorAll('[data-del-c]').forEach(b => {
+			b.addEventListener('click', async () => {
+				if (!confirm('删除这条评论？')) return;
+				await window.supabaseClient.from('article_comments').delete().eq('id', Number(b.dataset.delC));
+				await loadComments();
+			});
+		});
+	}
+
+	async function sendComment() {
+		if (!currentUser) return;
+		const content = $('commentInput').value.trim();
+		if (!content) return;
+		const { error } = await window.supabaseClient
+			.from('article_comments').insert({ article_id: aid, user_id: currentUser.id, content });
+		if (error) { alert(error.message); return; }
+		$('commentInput').value = '';
+		await loadComments();
+	}
+
+	window.addEventListener('supabase-ready', () => {
+		init();
+		$('likeBtn').addEventListener('click', toggleLike);
+		$('sendCommentBtn').addEventListener('click', sendComment);
+	});
+})();
+</script>
+</body>
+</html>
