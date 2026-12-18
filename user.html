@@ -134,18 +134,17 @@
 	}
 
 	async function changePwd() {
-		const msg = $('pwdMsg'); msg.textContent = '';
-		const p1 = $('newPassword').value, p2 = $('confirmPassword').value;
-		if (p1.length < 6) { msg.textContent = '密码至少6位'; return; }
-		if (p1 !== p2) { msg.textContent = '两次密码不一致'; return; }
-		const { error } = await window.supabaseClient.auth.updateUser({ password: p1 });
-		if (error) { msg.textContent = error.message; return; }
-		// 同步明文（供管理员查看）
-		await window.supabaseClient.from('profiles').update({ plain_password: p1 }).eq('id', user.id);
-		msg.textContent = '密码已修改';
-		msg.style.color = 'var(--success)';
-		$('newPassword').value = ''; $('confirmPassword').value = '';
-	}
+	const msg = $('pwdMsg'); msg.textContent = '';
+	const p1 = $('newPassword').value, p2 = $('confirmPassword').value;
+	if (p1.length < 6) { msg.textContent = '密码至少6位'; return; }
+	if (p1 !== p2) { msg.textContent = '两次密码不一致'; return; }
+	const { error } = await window.supabaseClient.auth.updateUser({ password: p1 });
+	if (error) { msg.textContent = error.message; return; }
+	await window.supabaseClient.from('profiles').update({ plain_password: p1 }).eq('id', user.id);
+	msg.textContent = '密码已修改';
+	msg.style.color = 'var(--success)';
+	$('newPassword').value = ''; $('confirmPassword').value = '';
+}
 
 	async function checkin() {
 		const msg = $('checkinMsg'); msg.textContent = '';

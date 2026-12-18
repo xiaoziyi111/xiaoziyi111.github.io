@@ -6,38 +6,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+.lg-body { background:#f5f5f5; }
+.lg-card { background:#fff; border:1px solid #e0e0e0; border-radius:4px; }
+.lg-title { color:#2c3e50; font-weight:600; }
+.lg-meta { font-size:12px; color:#999; }
+.lg-tag { display:inline-block; font-size:12px; padding:2px 8px; border-radius:3px; background:#eef6ff; color:#337ab7; margin-right:6px; }
+.lg-btn { background:#5cb85c; color:#fff; border:none; padding:6px 14px; border-radius:3px; font-size:13px; cursor:pointer; text-decoration:none; display:inline-block; }
+.lg-btn:hover { background:#4cae4c; }
+.lg-btn-blue { background:#337ab7; }
+.lg-btn-blue:hover { background:#286090; }
+.lg-btn-gray { background:#999; }
+
+/* 文章正文洛谷风 */
+.article-content { line-height:1.8; font-size:15px; color:#333; }
+.article-content h1, .article-content h2, .article-content h3 { color:#2c3e50; margin:1.2em 0 .6em; padding-bottom:.3em; border-bottom:1px solid #eee; }
+.article-content h2 { font-size:20px; } .article-content h3 { font-size:17px; }
+.article-content p { margin:.8em 0; }
+.article-content code { background:#f4f4f4; padding:2px 6px; border-radius:3px; font-family:monospace; font-size:13px; color:#c7254e; }
+.article-content pre { background:#f8f8f8; border:1px solid #e0e0e0; border-radius:4px; padding:12px; overflow-x:auto; margin:1em 0; }
+.article-content pre code { background:transparent; padding:0; color:inherit; }
+.article-content blockquote { border-left:4px solid #5cb85c; background:#f9fcff; padding:8px 14px; margin:1em 0; color:#666; }
+.article-content table { border-collapse:collapse; width:100%; margin:1em 0; }
+.article-content th, .article-content td { border:1px solid #ddd; padding:6px 10px; text-align:left; }
+.article-content th { background:#f4f4f4; }
+.article-content img { max-width:100%; border-radius:4px; }
+.article-content a { color:#337ab7; text-decoration:none; }
+.article-content a:hover { text-decoration:underline; }
+.article-content ul, .article-content ol { padding-left:1.5em; margin:.6em 0; }
+.article-content .katex-display { margin:1em 0; overflow-x:auto; overflow-y:hidden; }
+
+body.dark-theme .lg-body { background:#0a0a0a; }
+body.dark-theme .lg-card { background:#1c1c1e; border-color:#333; }
+body.dark-theme .lg-title { color:#e6e6e6; }
+body.dark-theme .article-content { color:#ddd; }
+body.dark-theme .article-content h1,
+body.dark-theme .article-content h2,
+body.dark-theme .article-content h3 { color:#f0f0f0; border-color:#333; }
+body.dark-theme .article-content code { background:#2c2c2e; color:#f08080; }
+body.dark-theme .article-content pre { background:#161616; border-color:#333; }
+body.dark-theme .article-content blockquote { background:#1e2a1e; color:#aaa; }
+body.dark-theme .article-content th { background:#2c2c2e; }
+body.dark-theme .article-content th,
+body.dark-theme .article-content td { border-color:#444; }
+body.dark-theme .lg-tag { background:#263445; color:#6ab0f7; }
+</style>
 </head>
-<body>
+<body class="lg-body">
 <div class="layout" style="max-width:900px; margin:0 auto;">
 	<main class="main-area" style="width:100%;">
-		<header>
+		<header style="background:#fff; border:1px solid #e0e0e0; border-radius:4px;">
 			<div>
-				<h1 class="site-title" id="title">加载中...</h1>
-				<div class="site-subtitle" id="meta">--</div>
+				<h1 class="site-title" id="title" style="color:#2c3e50;">加载中...</h1>
+				<div class="site-subtitle" id="meta" style="color:#999;">--</div>
 			</div>
-			<a href="articles.html" class="tool-btn">返回列表</a>
+			<a href="articles.html" class="lg-btn lg-btn-gray">返回列表</a>
 		</header>
 
-		<div class="card">
-			<div id="content" style="line-height:1.8; font-size:15px;">加载中...</div>
-			<div style="display:flex; gap:10px; margin-top:20px; align-items:center;">
-				<button class="counter-btn btn-primary" id="likeBtn"><i class="fas fa-heart"></i> 点赞 <span id="likeCount">0</span></button>
+		<div class="lg-card" style="padding:20px; margin-top:16px;">
+			<div id="content" class="article-content">加载中...</div>
+			<div style="display:flex; gap:10px; margin-top:24px; align-items:center; flex-wrap:wrap;">
+				<button class="lg-btn" id="likeBtn"><i class="fas fa-heart"></i> 点赞 <span id="likeCount">0</span></button>
+				<span class="lg-meta"><i class="far fa-eye"></i> <span id="viewCount">0</span> 次浏览</span>
 			</div>
 		</div>
 
-		<div class="card">
-			<h2 class="card-title"><i class="fas fa-comments"></i> 评论</h2>
-			<div id="commentList"><div class="empty-tip">加载中...</div></div>
+		<div class="lg-card" style="padding:20px; margin-top:16px;">
+			<h2 class="lg-title" style="font-size:17px; margin-bottom:12px;"><i class="fas fa-comments"></i> 评论</h2>
+			<div id="commentList"><div class="empty-tip" style="color:#999; padding:20px;">加载中...</div></div>
 			<div id="commentFormWrap" style="margin-top:16px; display:none;">
-				<textarea id="commentInput" placeholder="写评论..." style="width:100%; height:80px; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text);"></textarea>
-				<button class="counter-btn btn-primary" id="sendCommentBtn" style="margin-top:8px;">发表评论</button>
+				<textarea id="commentInput" placeholder="写下你的评论..." style="width:100%; height:80px; padding:10px; border:1px solid #d0d0d0; border-radius:4px; font-size:14px; resize:vertical;"></textarea>
+				<button class="lg-btn" id="sendCommentBtn" style="margin-top:8px;">发表评论</button>
 			</div>
-			<div id="loginTip" style="color:var(--text-muted); font-size:13px;">登录后可评论</div>
+			<div id="loginTip" style="color:#999; font-size:13px; padding:10px 0;">登录后可评论</div>
 		</div>
 	</main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="supabase-config.js"></script>
 <script>
 (function () {
@@ -53,6 +104,42 @@
 		const d = new Date(ts);
 		const p = n => n < 10 ? '0' + n : n;
 		return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+	}
+
+	// 先保护 LaTeX 公式，避免 marked 把 $ 和 \ 吃掉
+	function renderMarkdownWithMath(md) {
+		const mathBlocks = [];
+		let text = md.replace(/\$\$([\s\S]*?)\$\$/g, (m, expr) => {
+			mathBlocks.push({ display: true, expr });
+			return `@@MATH${mathBlocks.length - 1}@@`;
+		});
+		text = text.replace(/\\\[([\s\S]*?)\\\]/g, (m, expr) => {
+			mathBlocks.push({ display: true, expr });
+			return `@@MATH${mathBlocks.length - 1}@@`;
+		});
+		text = text.replace(/\$([^\$\n]+?)\$/g, (m, expr) => {
+			mathBlocks.push({ display: false, expr });
+			return `@@MATH${mathBlocks.length - 1}@@`;
+		});
+		text = text.replace(/\\\(([\s\S]*?)\\\)/g, (m, expr) => {
+			mathBlocks.push({ display: false, expr });
+			return `@@MATH${mathBlocks.length - 1}@@`;
+		});
+
+		let html = window.marked ? marked.parse(text) : text;
+
+		html = html.replace(/@@MATH(\d+)@@/g, (m, idx) => {
+			const item = mathBlocks[Number(idx)];
+			if (!item) return '';
+			try {
+				return window.katex
+					? katex.renderToString(item.expr, { displayMode: item.display, throwOnError: false })
+					: item.display ? `$$${item.expr}$$` : `$${item.expr}$`;
+			} catch (_) {
+				return item.expr;
+			}
+		});
+		return html;
 	}
 
 	async function init() {
@@ -71,7 +158,7 @@
 		await loadLikeState();
 	}
 
-	async function loadArticle() {
+		async function loadArticle() {
 		const { data, error } = await window.supabaseClient
 			.from('articles')
 			.select('*, profiles:author_id(nickname, avatar_url)')
@@ -80,20 +167,38 @@
 
 		document.title = data.title + ' - xiaoziyi11';
 		$('title').textContent = data.title;
-		$('meta').textContent = `${data.profiles?.nickname || '用户'} · ${dateStr(data.created_at)} · 👁 ${data.views}`;
-		$('content').innerHTML = window.marked ? marked.parse(data.content || '') : esc(data.content);
+
+		// 审核状态标签（作者/管理员能看到自己的待审/拒绝文章）
+		const statusText = data.status === 'approved' ? '已通过'
+			: data.status === 'rejected' ? '已拒绝' : '待审核';
+		const statusColor = data.status === 'approved' ? '#5cb85c'
+			: data.status === 'rejected' ? '#d9534f' : '#f0ad4e';
+
+		$('meta').innerHTML = `${data.profiles?.nickname || '用户'} · ${dateStr(data.created_at)}
+			<span style="color:${statusColor}; margin-left:6px;">[${statusText}]</span>`;
+		$('viewCount').textContent = data.views;
+
+		// Markdown + LaTeX -> HTML
+		const html = renderMarkdownWithMath(data.content || '');
+		$('content').innerHTML = html;
+
+		// 代码高亮
+		if (window.hljs) {
+			document.querySelectorAll('.article-content pre code').forEach(el => hljs.highlightElement(el));
+		}
 
 		// 浏览量自增
 		window.supabaseClient.rpc('increment_article_view', { aid }).catch(() => {});
+		$('viewCount').textContent = data.views + 1;
 	}
-
 	async function loadLikeState() {
 		const { data: likes } = await window.supabaseClient
 			.from('article_likes').select('user_id').eq('article_id', aid);
 		$('likeCount').textContent = (likes || []).length;
 		liked = currentUser && (likes || []).some(l => l.user_id === currentUser.id);
-		$('likeBtn').classList.toggle('btn-primary', !liked);
-		$('likeBtn').classList.toggle('btn-secondary', liked);
+		const btn = $('likeBtn');
+		btn.innerHTML = `<i class="fas fa-heart"></i> ${liked ? '已赞' : '点赞'} <span id="likeCount">${(likes || []).length}</span>`;
+		btn.style.background = liked ? '#d9534f' : '#5cb85c';
 	}
 
 	async function toggleLike() {
@@ -114,14 +219,15 @@
 			.eq('article_id', aid)
 			.order('created_at', { ascending: true });
 		const el = $('commentList');
-		if (!data?.length) { el.innerHTML = '<div class="empty-tip">暂无评论</div>'; return; }
+		if (!data?.length) { el.innerHTML = '<div class="empty-tip" style="color:#999; padding:20px;">暂无评论</div>'; return; }
 		el.innerHTML = data.map(c => `
-			<div class="history-item" style="padding:10px 0;">
-				<div style="font-size:12px; color:var(--text-muted);">
-					${esc(c.profiles?.nickname || '用户')} · ${dateStr(c.created_at)}
-					${(currentUser && (currentUser.id === c.user_id || isAdmin)) ? `<button data-del-c="${c.id}" style="background:none; border:none; color:var(--danger); font-size:11px; cursor:pointer; margin-left:6px;">删除</button>` : ''}
+			<div style="padding:12px 0; border-bottom:1px solid #eee;">
+				<div style="font-size:12px; color:#999; margin-bottom:4px;">
+					<i class="fas fa-user"></i> ${esc(c.profiles?.nickname || '用户')}
+					· ${dateStr(c.created_at)}
+					${(currentUser && (currentUser.id === c.user_id || isAdmin)) ? `<button data-del-c="${c.id}" style="background:none; border:none; color:#d9534f; font-size:11px; cursor:pointer; margin-left:8px;">删除</button>` : ''}
 				</div>
-				<div style="font-size:14px; white-space:pre-wrap;">${esc(c.content)}</div>
+				<div style="font-size:14px; color:#333; white-space:pre-wrap;">${esc(c.content)}</div>
 			</div>
 		`).join('');
 		el.querySelectorAll('[data-del-c]').forEach(b => {

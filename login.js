@@ -1,5 +1,5 @@
 // ============================================================
-// 登录模块
+// 登录模块（支持邮箱或昵称）
 // ============================================================
 (function () {
 	'use strict';
@@ -33,27 +33,30 @@
 		const errEl = $('loginError');
 		const btn = $('loginSubmitBtn');
 
-		const email = (emailEl?.value || '').trim();
+		let identifier = (emailEl?.value || '').trim();
 		const password = passEl?.value || '';
 
 		if (errEl) errEl.textContent = '';
-		if (!email || !password) {
-			if (errEl) errEl.textContent = '请输入邮箱和密码';
-			return;
-		}
-		if (!window.supabaseClient) {
-			if (errEl) errEl.textContent = 'Supabase 尚未初始化，请检查配置';
-			return;
-		}
+		if (!identifier || !password) { if (errEl) errEl.textContent = '请输入账号和密码'; return; }
+		if (!window.supabaseClient) { if (errEl) errEl.textContent = 'Supabase 尚未初始化'; return; }
 
 		if (btn) { btn.disabled = true; btn.textContent = '登录中...'; }
 
 		try {
+			if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+				const { data: email, error: rpcErr } = await window.supabaseClient
+					.rpc('get_email_by_nickname', { nick: identifier });
+				if (rpcErr || !email) {
+					if (errEl) errEl.textContent = '找不到该昵称';
+					return;
+				}
+				identifier = email;
+			}
+
 			const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-				email,
+				email: identifier,
 				password
 			});
-
 			if (error) {
 				if (errEl) errEl.textContent = translateAuthError(error.message);
 				return;
@@ -73,7 +76,7 @@
 
 	function translateAuthError(msg) {
 		const map = {
-			'Invalid login credentials': '邮箱或密码错误',
+			'Invalid login credentials': '账号或密码错误',
 			'Email not confirmed': '邮箱尚未验证，请检查邮箱',
 			'Too many requests': '请求过于频繁，请稍后再试',
 			'User not found': '用户不存在'

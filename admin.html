@@ -13,23 +13,24 @@
 		<header>
 			<div>
 				<h1 class="site-title">管理后台</h1>
-				<div class="site-subtitle">用户管理 · 查看密码 · 群聊管理</div>
+				<div class="site-subtitle">用户管理 · 文章审核 · 群聊管理</div>
 			</div>
 			<a href="index.html" class="tool-btn">返回主页</a>
 		</header>
 
 		<div class="card">
+			<h2 class="card-title"><i class="fas fa-file-alt"></i> 待审核文章</h2>
+			<div id="pendingArticles" class="admin-list"><div class="empty-tip">加载中...</div></div>
+		</div>
+
+		<div class="card">
 			<h2 class="card-title"><i class="fas fa-users"></i> 用户管理</h2>
-			<div id="userList" class="admin-list">
-				<div class="empty-tip">加载中...</div>
-			</div>
+			<div id="userList" class="admin-list"><div class="empty-tip">加载中...</div></div>
 		</div>
 
 		<div class="card">
 			<h2 class="card-title"><i class="fas fa-comments"></i> 群聊管理</h2>
-			<div id="groupList" class="admin-list">
-				<div class="empty-tip">加载中...</div>
-			</div>
+			<div id="groupList" class="admin-list"><div class="empty-tip">加载中...</div></div>
 		</div>
 	</main>
 </div>
@@ -41,7 +42,7 @@
 	let me = null, isAdmin = false;
 
 	function esc(s) {
-		return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+		return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 	}
 
 	async function init() {
@@ -57,8 +58,45 @@
 				'<div class="card"><h2 class="card-title">无权限</h2><p>你不是管理员。</p></div>';
 			return;
 		}
+		await loadPendingArticles();
 		await loadUsers();
 		await loadGroups();
+	}
+
+	async function loadPendingArticles() {
+		const { data } = await window.supabaseClient
+			.from('articles')
+			.select('*, profiles:author_id(nickname)')
+			.eq('status', 'pending')
+			.eq('is_deleted', false)
+			.order('created_at');
+		const el = $('pendingArticles');
+		if (!data?.length) { el.innerHTML = '<div class="empty-tip">没有待审核文章</div>'; return; }
+		el.innerHTML = data.map(a => `
+			<div class="admin-item">
+				<div style="flex:1; min-width:0;">
+					<a href="article.html?id=${a.id}" target="_blank" style="font-weight:600; color:var(--text); text-decoration:none;">${esc(a.title)}</a>
+					<div style="font-size:12px; color:var(--text-muted);">${esc(a.profiles?.nickname || '用户')} · ${new Date(a.created_at).toLocaleString()}</div>
+				</div>
+				<div style="display:flex; gap:6px;">
+					<button data-approve-a="${a.id}" style="color:var(--success); border-color:var(--success);">通过</button>
+					<button data-reject-a="${a.id}" style="color:var(--danger); border-color:var(--danger);">拒绝</button>
+				</div>
+			</div>
+		`).join('');
+		el.querySelectorAll('[data-approve-a]').forEach(b => {
+			b.addEventListener('click', async () => {
+				await window.supabaseClient.rpc('admin_review_article', { aid: Number(b.dataset.approveA), new_status: 'approved' });
+				await loadPendingArticles();
+			});
+		});
+		el.querySelectorAll('[data-reject-a]').forEach(b => {
+			b.addEventListener('click', async () => {
+				if (!confirm('拒绝这篇文章？')) return;
+				await window.supabaseClient.rpc('admin_review_article', { aid: Number(b.dataset.rejectA), new_status: 'rejected' });
+				await loadPendingArticles();
+			});
+		});
 	}
 
 	async function loadUsers() {
@@ -66,14 +104,13 @@
 			.from('profiles').select('*').order('created_at');
 		const el = $('userList');
 		if (!users?.length) { el.innerHTML = '<div class="empty-tip">暂无用户</div>'; return; }
-
 		el.innerHTML = users.map(u => `
 			<div class="admin-item">
 				<div style="flex:1; min-width:0;">
 					<span style="font-weight:600;">${esc(u.nickname)}</span>
 					<small style="color:var(--text-muted); margin-left:6px;">${esc(u.id.slice(0,8))}</small>
 					${u.is_banned ? '<span class="banned-tag">已封</span>' : ''}
-					<div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+					<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
 						签到 ${u.checkin_total || 0} 天 · 连续 ${u.checkin_streak || 0} 天
 						<br>密码：<span data-pwd-cell="${u.id}" style="font-family:monospace;">••••••</span>
 						<button data-toggle-pwd="${u.id}" data-pwd="${esc(u.plain_password || '')}" style="font-size:11px; padding:2px 6px; border-radius:5px; border:1px solid var(--border); background:transparent; color:var(--text-muted); cursor:pointer; margin-left:6px;">查看</button>
@@ -111,48 +148,15 @@
 			.from('groups').select('*').order('created_at');
 		const el = $('groupList');
 		if (!gs?.length) { el.innerHTML = '<div class="empty-tip">暂无群组</div>'; return; }
-
 		el.innerHTML = gs.map(g => `
 			<div class="admin-item">
-				<div style="flex:1;">
-					<span style="font-weight:600;">${esc(g.name)}</span>
-					<small style="color:var(--text-muted); margin-left:6px;">
-						${g.join_mode === 'open' ? '公开' : g.join_mode === 'approval' ? '需审核' : '需密码'}
-					</small>
-					<div style="margin-top:6px; display:flex; gap:6px;">
-						<button data-view-chat="${g.id}" style="font-size:11px;">查看聊天</button>
-						<button data-del-group="${g.id}" style="font-size:11px;">解散群</button>
-					</div>
-					<div data-chat-box="${g.id}" style="display:none; margin-top:8px; max-height:180px; overflow-y:auto; background:var(--surface-2); border-radius:8px; padding:8px; font-size:12px;"></div>
-				</div>
+				<span style="font-weight:600;">${esc(g.name)}</span>
+				<button data-del-group="${g.id}">解散</button>
 			</div>
 		`).join('');
-
-		el.querySelectorAll('[data-view-chat]').forEach(b => {
-			b.addEventListener('click', async () => {
-				const gid = b.dataset.viewChat;
-				const box = el.querySelector(`[data-chat-box="${gid}"]`);
-				if (box.style.display === 'block') { box.style.display = 'none'; return; }
-				box.style.display = 'block';
-				box.textContent = '加载中...';
-				const { data: msgs } = await window.supabaseClient
-					.from('messages').select('content, created_at, user_id')
-					.eq('group_id', gid).order('created_at', { ascending: true }).limit(100);
-				if (!msgs?.length) { box.innerHTML = '<div class="empty-tip">暂无消息</div>'; return; }
-				const uids = [...new Set(msgs.map(m => m.user_id))];
-				const { data: profiles } = await window.supabaseClient
-					.from('profiles').select('id, nickname').in('id', uids);
-				const pm = {}; (profiles || []).forEach(p => pm[p.id] = p.nickname);
-				box.innerHTML = msgs.map(m =>
-					`<div style="padding:2px 0; border-bottom:1px solid var(--border);">
-						<b>${esc(pm[m.user_id] || '用户')}</b>：${esc(m.content)}
-					</div>`).join('');
-				box.scrollTop = box.scrollHeight;
-			});
-		});
 		el.querySelectorAll('[data-del-group]').forEach(b => {
 			b.addEventListener('click', async () => {
-				if (!confirm('确定解散该群及所有消息？')) return;
+				if (!confirm('解散该群及所有消息？')) return;
 				await window.supabaseClient.from('groups').delete().eq('id', Number(b.dataset.delGroup));
 				await loadGroups();
 			});

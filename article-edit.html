@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <style>
 .lg-body { background:#f5f5f5; }
 .lg-card { background:#fff; border:1px solid #e0e0e0; border-radius:4px; }
@@ -28,6 +29,7 @@
 .lg-preview table { border-collapse:collapse; width:100%; }
 .lg-preview th, .lg-preview td { border:1px solid #ddd; padding:6px 10px; }
 .lg-preview th { background:#f4f4f4; }
+.lg-preview .katex-display { margin:1em 0; overflow-x:auto; overflow-y:hidden; }
 
 body.dark-theme .lg-body { background:#0a0a0a; }
 body.dark-theme .lg-card { background:#1c1c1e; border-color:#333; }
@@ -48,7 +50,7 @@ body.dark-theme .lg-preview th, body.dark-theme .lg-preview td { border-color:#4
 		<header style="background:#fff; border:1px solid #e0e0e0; border-radius:4px;">
 			<div>
 				<h1 class="site-title" id="pageTitle" style="color:#2c3e50;">写文章</h1>
-				<div class="site-subtitle" style="color:#999;">支持 Markdown · 实时预览 · 代码高亮</div>
+				<div class="site-subtitle" style="color:#999;">支持 Markdown · LaTeX · 实时预览 · 代码高亮</div>
 			</div>
 			<a href="articles.html" class="lg-btn lg-btn-gray">返回列表</a>
 		</header>
@@ -69,8 +71,8 @@ body.dark-theme .lg-preview th, body.dark-theme .lg-preview td { border-color:#4
 
 			<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px;">
 				<div>
-					<label style="font-size:13px; color:#666; display:block; margin-bottom:4px;">Markdown</label>
-					<textarea id="contentInput" class="lg-textarea" placeholder="# 标题&#10;&#10;正文支持 Markdown...&#10;&#10;```cpp&#10;int main() { return 0; }&#10;```"></textarea>
+					<label style="font-size:13px; color:#666; display:block; margin-bottom:4px;">Markdown + LaTeX</label>
+					<textarea id="contentInput" class="lg-textarea" placeholder="# 标题&#10;&#10;行内公式 $a^b$，块级公式：&#10;&#10;$$\int_0^1 x^2 dx = \frac{1}{3}$$&#10;&#10;```cpp&#10;int main() { return 0; }&#10;```"></textarea>
 				</div>
 				<div>
 					<label style="font-size:13px; color:#666; display:block; margin-bottom:4px;">预览</label>
@@ -88,6 +90,8 @@ body.dark-theme .lg-preview th, body.dark-theme .lg-preview td { border-color:#4
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="supabase-config.js"></script>
 <script>
@@ -97,8 +101,39 @@ body.dark-theme .lg-preview th, body.dark-theme .lg-preview td { border-color:#4
 	const editId = Number(params.get('id')) || null;
 	let currentUser = null;
 
-	function esc(s) {
-		return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+	function renderMarkdownWithMath(md) {
+		const mathBlocks = [];
+		let text = md.replace(/\$\$([\s\S]*?)\$\$/g, (m, expr) => {
+			mathBlocks.push({ display: true, expr });
+			return `@@MATH${mathBlocks.length - 1}@@`;
+		});
+		text = text.replace(/\\\[([\s\S]*?)\\\]/g, (m, expr) => {
+			mathBlocks.push({ display: true, expr });
+			return `@@MATH${mathBlocks.length - 1}@@`;
+		});
+		text = text.replace(/\$([^\$\n]+?)\$/g, (m, expr) => {
+			mathBlocks.push({ display: false, expr });
+			return `@@MATH${mathBlocks.length - 1}@@`;
+		});
+		text = text.replace(/\\\(([\s\S]*?)\\\)/g, (m, expr) => {
+			mathBlocks.push({ display: false, expr });
+			return `@@MATH${mathBlocks.length - 1}@@`;
+		});
+
+		let html = window.marked ? marked.parse(text) : text;
+
+		html = html.replace(/@@MATH(\d+)@@/g, (m, idx) => {
+			const item = mathBlocks[Number(idx)];
+			if (!item) return '';
+			try {
+				return window.katex
+					? katex.renderToString(item.expr, { displayMode: item.display, throwOnError: false })
+					: item.display ? `$$${item.expr}$$` : `$${item.expr}$`;
+			} catch (_) {
+				return item.expr;
+			}
+		});
+		return html;
 	}
 
 	async function init() {
@@ -125,39 +160,37 @@ body.dark-theme .lg-preview th, body.dark-theme .lg-preview td { border-color:#4
 
 	function updatePreview() {
 		const md = $('contentInput').value;
-		if (window.marked) {
-			$('preview').innerHTML = marked.parse(md || '');
-			if (window.hljs) {
-				$('preview').querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
-			}
-		} else {
-			$('preview').textContent = md;
+		$('preview').innerHTML = renderMarkdownWithMath(md || '');
+		if (window.hljs) {
+			$('preview').querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
 		}
 	}
 
 	async function save() {
-		const err = $('errMsg'); err.textContent = '';
-		const title = $('titleInput').value.trim();
-		const content = $('contentInput').value;
-		const summary = $('summaryInput').value.trim();
-		const tags = $('tagsInput').value.split(',').map(s => s.trim()).filter(Boolean);
-		if (!title) { err.textContent = '请填写标题'; return; }
-		if (!content.trim()) { err.textContent = '请填写内容'; return; }
+	const err = $('errMsg'); err.textContent = '';
+	const title = $('titleInput').value.trim();
+	const content = $('contentInput').value;
+	const summary = $('summaryInput').value.trim();
+	const tags = $('tagsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+	if (!title) { err.textContent = '请填写标题'; return; }
+	if (!content.trim()) { err.textContent = '请填写内容'; return; }
 
-		if (editId) {
-			const { error } = await window.supabaseClient.from('articles')
-				.update({ title, content, summary, tags, updated_at: new Date().toISOString() })
-				.eq('id', editId);
-			if (error) { err.textContent = error.message; return; }
-			location.href = 'article.html?id=' + editId;
-		} else {
-			const { data, error } = await window.supabaseClient.from('articles')
-				.insert({ author_id: currentUser.id, title, content, summary, tags })
-				.select().single();
-			if (error) { err.textContent = error.message; return; }
-			location.href = 'article.html?id=' + data.id;
-		}
+	if (editId) {
+		const { error } = await window.supabaseClient.from('articles')
+			.update({ title, content, summary, tags, status: 'pending', updated_at: new Date().toISOString() })
+			.eq('id', editId);
+		if (error) { err.textContent = error.message; return; }
+		alert('已保存，等待管理员审核');
+		location.href = 'article.html?id=' + editId;
+	} else {
+		const { data, error } = await window.supabaseClient.from('articles')
+			.insert({ author_id: currentUser.id, title, content, summary, tags, status: 'pending' })
+			.select().single();
+		if (error) { err.textContent = error.message; return; }
+		alert('文章已提交，等待管理员审核');
+		location.href = 'article.html?id=' + data.id;
 	}
+}
 
 	window.addEventListener('supabase-ready', () => {
 		init();
