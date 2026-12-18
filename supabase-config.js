@@ -8,7 +8,7 @@ window.SUPABASE_ANON_KEY = 'sb_publishable_GK2evWTULvnwVaz4rNwOBg_Imp5h4fi';
 // 加载 Supabase JS SDK（CDN）
 (function loadSupabaseSDK() {
 	const script = document.createElement('script');
-	sscript.src = 'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+	script.src = 'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js';
 	script.onload = () => {
 		if (window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
 			window.supabaseClient = window.supabase.createClient(
