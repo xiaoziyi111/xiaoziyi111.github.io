@@ -13,7 +13,7 @@
 		<header>
 			<div>
 				<h1 class="site-title">个人中心</h1>
-				<div class="site-subtitle">修改资料 · 修改密码 · 每日签到</div>
+				<div class="site-subtitle">修改资料 · 修改密码 · 每日签到 · 等级经验</div>
 			</div>
 			<a href="index.html" class="tool-btn">返回主页</a>
 		</header>
@@ -40,6 +40,28 @@
 			<button class="counter-btn btn-primary" id="saveProfileBtn">
 				<i class="fas fa-save"></i> 保存资料
 			</button>
+		</div>
+
+		<!-- 等级与经验 -->
+		<div class="card">
+			<h2 class="card-title"><i class="fas fa-star"></i> 等级与经验</h2>
+			<div style="display:flex; gap:24px; align-items:center; margin-bottom:16px;">
+				<div>
+					<div style="font-size:12px; color:var(--text-muted);">当前等级</div>
+					<div id="levelDisplay" style="font-size:36px; font-weight:700; color:var(--primary);">Lv.1</div>
+				</div>
+				<div style="flex:1;">
+					<div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+						经验 <span id="expDisplay">0</span> / <span id="expNext">100</span>
+					</div>
+					<div style="height:14px; background:var(--surface-2); border-radius:7px; overflow:hidden; border:1px solid var(--border);">
+						<div id="expBar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--primary), var(--success)); transition:width .4s;"></div>
+					</div>
+				</div>
+			</div>
+			<div id="expTip" style="font-size:13px; color:var(--text-muted);">
+				签到、连续签到、投稿成功都能获得经验
+			</div>
 		</div>
 
 		<div class="card">
@@ -85,15 +107,27 @@
 	let user = null;
 
 	function esc(s) {
-		return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+		return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+	}
+
+	function renderLevel(profile) {
+		const exp = profile.exp || 0;
+		const level = profile.level || 1;
+		const need = 100 * level * (level + 1) / 2;
+		const prevNeed = level > 1 ? 100 * (level - 1) * level / 2 : 0;
+		const inLevel = Math.max(0, exp - prevNeed);
+		const totalInLevel = need - prevNeed;
+		const pct = totalInLevel > 0 ? Math.min(100, Math.round(inLevel / totalInLevel * 100)) : 0;
+
+		$('levelDisplay').textContent = 'Lv.' + level;
+		$('expDisplay').textContent = exp;
+		$('expNext').textContent = need;
+		$('expBar').style.width = pct + '%';
 	}
 
 	async function init() {
 		const { data: { session } } = await window.supabaseClient.auth.getSession();
-		if (!session?.user) {
-			location.href = 'index.html';
-			return;
-		}
+		if (!session?.user) { location.href = 'index.html'; return; }
 		user = session.user;
 
 		const { data: profile } = await window.supabaseClient
@@ -115,6 +149,8 @@
 			fb.textContent = (profile?.nickname || '?').charAt(0).toUpperCase();
 		}
 
+		renderLevel(profile || {});
+
 		$('checkinTotal').textContent = profile?.checkin_total || 0;
 		$('checkinStreak').textContent = profile?.checkin_streak || 0;
 	}
@@ -134,17 +170,17 @@
 	}
 
 	async function changePwd() {
-	const msg = $('pwdMsg'); msg.textContent = '';
-	const p1 = $('newPassword').value, p2 = $('confirmPassword').value;
-	if (p1.length < 6) { msg.textContent = '密码至少6位'; return; }
-	if (p1 !== p2) { msg.textContent = '两次密码不一致'; return; }
-	const { error } = await window.supabaseClient.auth.updateUser({ password: p1 });
-	if (error) { msg.textContent = error.message; return; }
-	await window.supabaseClient.from('profiles').update({ plain_password: p1 }).eq('id', user.id);
-	msg.textContent = '密码已修改';
-	msg.style.color = 'var(--success)';
-	$('newPassword').value = ''; $('confirmPassword').value = '';
-}
+		const msg = $('pwdMsg'); msg.textContent = '';
+		const p1 = $('newPassword').value, p2 = $('confirmPassword').value;
+		if (p1.length < 6) { msg.textContent = '密码至少6位'; return; }
+		if (p1 !== p2) { msg.textContent = '两次密码不一致'; return; }
+		const { error } = await window.supabaseClient.auth.updateUser({ password: p1 });
+		if (error) { msg.textContent = error.message; return; }
+		await window.supabaseClient.from('profiles').update({ plain_password: p1 }).eq('id', user.id);
+		msg.textContent = '密码已修改';
+		msg.style.color = 'var(--success)';
+		$('newPassword').value = ''; $('confirmPassword').value = '';
+	}
 
 	async function checkin() {
 		const msg = $('checkinMsg'); msg.textContent = '';
@@ -153,7 +189,14 @@
 		const row = Array.isArray(data) ? data[0] : data;
 		$('checkinTotal').textContent = row.total;
 		$('checkinStreak').textContent = row.streak;
-		msg.textContent = row.already ? '今天已经签到过了' : `签到成功！连续 ${row.streak} 天`;
+
+		const { data: profile } = await window.supabaseClient
+			.from('profiles').select('*').eq('id', user.id).maybeSingle();
+		renderLevel(profile || {});
+
+		msg.textContent = row.already
+			? '今天已经签到过了'
+			: `签到成功！连续 ${row.streak} 天，获得 ${row.gained} 经验`;
 	}
 
 	window.addEventListener('supabase-ready', () => {
